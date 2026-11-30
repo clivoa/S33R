@@ -1,157 +1,164 @@
 {
-  "generated_at": "2026-11-29T15:32:12.557387+00:00",
-  "analysis_date": "2026-11-29",
+  "generated_at": "2026-11-30T19:06:47.711534+00:00",
+  "analysis_date": "2026-11-30",
   "provider": "openai",
   "model": "gpt-6.1-sol",
   "window_hours": 24,
   "source_file": "data/news_recent.json",
-  "source_generated_at": "2026-11-29T06:08:20.612664+00:00",
+  "source_generated_at": "2026-11-30T15:21:52.581504+00:00",
   "source_days_back": 30,
-  "source_total_items": 65120,
-  "total_items_in_window_all": 919,
-  "total_items_in_window_curated": 4,
+  "source_total_items": 65345,
+  "total_items_in_window_all": 2146,
+  "total_items_in_window_curated": 9,
   "total_items_in_window_selected": 40,
   "context_selection_policy": "curated-plus-operational-signal-v1",
-  "morning_call_markdown": "### Executive Summary\n- **Prioritize exposure validation over feed scores:** today’s selection is dominated by exploit-repository posts, including older vulnerabilities. A fresh posting does **not** establish new exploitation or a working exploit.\n- **First checks:** internet-facing identity/API services, development platforms, Windows Remote Desktop Licensing, and reported Linux NFS exposure. Prioritize assets connected to payment processing, customer authentication, or privileged administration.\n- **Intelligence caveat:** the reported CISA KEV update contains conflicting product names; several other entries lack vendor confirmation. No supplied reporting establishes a new financial-sector campaign or ransomware incident.\n\n### High-priority items (immediate attention)\n\n**1. Reported KEV additions — validate before emergency changes**\n- **What happened:** reporting claims Drupal Core and GeoServer KEV additions, but the summary instead names HPE, Danfoss, Mitel, and Vates products. [Source](https://securityaffairs.com/204185/hacking/u-s-cisa-adds-drupal-core-and-geoserver-flaws-to-its-known-exploited-vulnerabilities-catalog.html)\n- **Operational impact:** the actual affected products and CVEs remain unclear; treating this inconsistent report as authoritative could misdirect urgent remediation.\n- **Today:** have threat intelligence verify the official CISA entries; match confirmed CVEs against internet-facing inventory and initiate emergency remediation where applicable.\n\n**2. Identity/API authentication bypass — pac4j-jwt**\n- **What happened:** a published PoC claims CVE-2026-29000 permits forged-token access with administrator privileges; affected versions are absent from the supplied context.\n- **Operational impact:** exposed applications using vulnerable configurations could allow unauthorized privileged access, potentially bypassing application authentication controls.\n- **Today:** identify pac4j-jwt dependencies and obtain vendor-confirmed scope; review privileged API access lacking a corresponding legitimate authentication event.\n\n**3. Remote execution across web, developer, and banking middleware**\n- **What happened:** posts claim MCPJam Inspector unauthenticated RCE and Joomla JCE file-upload RCE; older WSO2, GitLab, and TeamCity exploit tooling also resurfaced.\n- **Operational impact:** exposed developer services and middleware can provide access to source code, deployment credentials, or banking integrations; exploitation is not established by these posts.\n- **Today:** inventory reachable instances and restrict unnecessary exposure; prioritize WSO2/Open Banking and CI/CD hosts for patch verification and compromise review.\n\n**4. Windows server exploitation and privilege escalation**\n- **What happened:** curated reporting highlights a CVE-2024-38077 PoC involving Remote Desktop Licensing; another post republishes Windows local privilege-escalation tooling for CVE-2023-21768.\n- **Operational impact:** unpatched licensing infrastructure presents a potential remote-entry risk; local privilege escalation increases the impact of an existing endpoint compromise.\n- **Today:** confirm applicable Microsoft patches on licensing servers and endpoints; restrict licensing-service reachability to approved systems while investigating suspicious service activity.\n\n**5. Reported Linux NFS pre-authentication vulnerability**\n- **What happened:** an oss-security post relays a claimed nfsd heap overflow, CVE-2026-99362; distribution-specific affected packages are not established here. [Source](https://seclists.org/oss-sec/2026/q4/915)\n- **Operational impact:** if confirmed and applicable, reachable NFS servers could expose critical shared-storage availability or integrity; practical exploitability remains unverified in this context.\n- **Today:** validate against distribution advisories and identify reachable NFS services; restrict access to approved clients and preserve evidence of unexplained kernel faults.\n\n### Monitoring & detection recommendations\n- **Web RCE — reverse proxy/WAF + EDR:** correlate suspicious upload or traversal requests with web/Java processes spawning shells, interpreters, or download utilities; prioritize exposed middleware. **T1190, T1059.**\n- **pac4j-jwt — application/API audit + IdP logs:** hunt administrator-role access without expected authentication, unusual subject/role combinations, and new privileged sessions; missing IdP events alone are not proof.\n- **MCPJam — HTTP access logs + host telemetry:** review `/api/mcp/connect` requests, especially from untrusted networks; correlate with unexpected command execution or outbound connections from the inspector process.\n- **GitLab/TeamCity/WSO2 — platform audit + EDR:** investigate unexpected administrator creation, plugin deployments, web-root writes, and service-account child processes; distinguish approved deployment activity.\n- **Windows — EDR + Windows event logs:** investigate unexpected child processes or outbound connections from licensing-service hosts, and suspicious SYSTEM execution linked to previously unprivileged activity.\n- **NFS — firewall/flow logs + kernel logs:** flag new client networks reaching NFS/RPC services; correlate with nfsd faults, kernel warnings, service restarts, or storage-availability alerts.\n- **Cross-cutting triage — SIEM:** review the last 24 hours on confirmed exposed assets, then expand lookback when warranted; escalate successful execution, unauthorized administration, or persistence—not scanning alone.\n\n### Medium-term follow-ups\n- **Repair asset visibility:** reconcile software inventories, dependency manifests, and external exposure scans for pac4j, MCP tooling, WSO2, CI/CD platforms, and Windows licensing services; assign named owners.\n- **Validate ambiguous advisories:** obtain product and version details for curated CVE-2026-23947 and other underspecified claims. WP Rocket reporting inconsistently lists 3.24.2 as both affected and remediated.\n- **Reduce legacy exposure:** verify remediation for resurfaced GitLab, TeamCity, WSO2, GeoServer, Log4j, and Windows vulnerabilities; prioritize remaining exposed assets rather than reopening every historical alert.\n- **Harden management surfaces:** remove public access to development inspectors, database administration tools, and unnecessary CMS administration endpoints; enforce segmentation and controlled administrative access.\n- **Assess disclosure separately:** check Listmonk public archives for unpublished business communications if deployed. Its “campaign” terminology does not establish ransomware activity; correct feed classification accordingly.",
+  "morning_call_markdown": "### Executive Summary\n\n- **Prioritize exposed management infrastructure:** reported Cacti unauthenticated RCE, an N-central root-execution chain, and a RealVNC pre-authentication flaw could provide high-impact administrative access.\n- **Validate exposure before chasing exploit-feed volume.** Tomcat, Ray, Axis and legacy Samba deserve targeted checks; newly indexed PoCs do not establish new vulnerabilities or fresh exploitation.\n- **Protect deployment integrity and availability:** investigate reported backdoored PHP-obfuscator output and assess Reprise licensing dependencies. This briefing uses supplied summaries; vendor confirmation and local applicability remain essential.\n\n### High-priority items (immediate attention)\n\n**1. Management-plane compromise: Cacti, N-central and RealVNC**\n\n- **What happened:** Reports describe Cacti unauthenticated command execution, an N-central exploitation chain, and a patched RealVNC pre-authentication UDP RCE. [Sources: [Cacti](https://www.scworld.com/brief/zero-day-vulnerability-discovered-in-cacti-network-monitoring-platform), [N-central](https://www.rapid7.com/blog/post/ve-cve-2026-125958-n-able-n-central-privilege-escalation-via-unsigned-upgrade-packages), [RealVNC](https://isc.sans.edu/podcastdetail/10196)]\n- **Why it matters:** Monitoring and remote-management servers often hold privileged credentials and broad network reach; compromise could enable fleet-wide execution or disrupt SOC visibility.\n- **Actions today:** Identify exposed instances, including MSP-managed services, and restrict access to approved administration paths; obtain vendor-confirmed applicability and remediation guidance.\n\n**2. Application execution paths: Tomcat, Ray and Apache Axis**\n\n- **What happened:** Feed updates highlight Tomcat CVE-2025-24813, Ray CVE-2023-6019 and an Axis 1.x SOAP-processing flaw; public tooling is reported.\n- **Why it matters:** Reachable application and analytics services offer execution paths, but prerequisites differ: Tomcat risk is configuration-dependent, and Axis execution requires suitable classes.\n- **Actions today:** Check external reachability, versions and relevant settings; restrict Ray dashboards and SOAP interfaces, and disable unnecessary Tomcat default-servlet writes through approved change control.\n\n**3. Legacy lateral movement and privilege escalation**\n\n- **What happened:** Samba CVE-2017-7494 and Linux Dirty COW resurfaced in exploit-feed updates; summaries describe known exploitation, not necessarily a new campaign.\n- **Why it matters:** Vulnerable Samba servers and old Linux kernels can turn an initial foothold into privileged access to shared data, service credentials and operational infrastructure.\n- **Actions today:** Reconcile Samba and running-kernel versions against vendor fixes; restrict SMB to required clients and prioritize unsupported or demonstrably vulnerable hosts.\n\n**4. PHP development-tool supply-chain exposure**\n\n- **What happened:** SANS reports that **obfuscator.tools** returns PHP containing a file-upload web shell; the supplied summary does not establish exposure within this institution.\n- **Why it matters:** Contaminated code could enter customer-facing applications through normal development workflows, bypassing controls focused on malicious downloads or infrastructure vulnerabilities.\n- **Actions today:** Ask application teams whether the service was used and preserve affected artifacts; block further use pending validation and compare deployed PHP against trusted source/build outputs.\n\n**5. Reprise License Manager: execution and service-availability risk**\n\n- **What happened:** Four reports describe potential pre-authentication RCE, unauthorized file creation/truncation, and denial of service in RLM and SDK-generated licensing daemons.\n- **Why it matters:** Licensing outages could interrupt dependent financial applications; exploitability, affected builds and local business dependencies remain unconfirmed in the supplied context.\n- **Actions today:** Identify RLM services and dependent critical applications; restrict web and licensing interfaces to necessary clients while application owners obtain vendor guidance.\n\n### Monitoring & detection recommendations\n\n- **Management services — EDR, process and application logs:** hunt for Cacti, N-central or RealVNC processes launching unexpected shells, downloaders or administrative utilities; correlate with inbound connections.\n- **Web execution — reverse-proxy/WAF, application logs and EDR:** correlate unusual Tomcat PUT activity, Ray profiling requests or SOAP faults with child-process execution and new outbound connections. **T1190**.\n- **PHP tampering — repository audit, CI/CD and file-integrity logs:** investigate unexplained upload handlers, production PHP changes outside releases, and web-worker processes spawning shells. **T1505.003**.\n- **Samba — SMB audit, network telemetry and Linux EDR:** review unexpected shared-library uploads to writable shares followed by unusual `smbd` activity or outbound connections.\n- **Linux escalation — EDR and audit logs:** investigate unexpected privileged execution by service accounts and unauthorized changes to privileged files; correlate with suspicious local binaries. **T1068**.\n- **RLM availability — application health, service and firewall logs:** alert on repeated daemon crashes, options-file changes and new client sources; correlate licensing failures with dependent-service degradation.\n- **Post-compromise identity abuse — IdP, PAM, VPN and cloud audit:** prioritize new privileged sessions, credential use from management hosts, and unusual bulk access following server alerts.\n- **Triage discipline — SIEM cases and asset inventory:** attach exposure, owner, version and corroborating telemetry; escalate credible execution or tampering immediately, rather than treating scanning alone as compromise.\n\n### Medium-term follow-ups\n\n- **Validate noisy exploit claims:** confirm nginx-related identifiers, affected configurations and fixes with authoritative advisories; repository names and aggregator severity labels are insufficient for emergency changes.\n- **Close legacy exposure:** review ShareFile CVE-2023-24489, Fuel CMS and older WebLogic findings against inventory; retire unsupported services rather than relying indefinitely on filtering.\n- **Review authentication dependencies:** assess Conscrypt use in server-side mutual-TLS services; application teams should validate session-resumption isolation and vendor remediation.\n- **Clarify identity-service reporting:** obtain official 1Password and pCloud incident statements before scoping credential rotation; underground Alfa Bank and FortiGate-access claims remain unverified.\n- **Strengthen operational resilience:** prohibit unapproved online code transformation, preserve build provenance, segment management infrastructure, and document recovery procedures for monitoring and licensing outages.",
   "highlights": [
     {
-      "title": "melaton1ne exploit",
-      "link": "https://sploitus.com/exploit?id=8FD9A9EF-6A62-5CF1-ADE0-3ACCF3E41729&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-11-28T17:14:44+00:00",
+      "title": "McKesson, Alaska Airlines, BAE Systems, Alfa Bank, Windows Zero-Day, FortiGate Access, and Heritage Telecom",
+      "link": "https://socradar.io/blog/mckesson-alaska-airlines-bae-alfa-bank/",
+      "source": "SOCRadar® Cyber Intelligence Inc.",
+      "published": "2026-11-30T09:24:23+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
-        "Exploit / PoC"
-      ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 68.27,
-      "priority_score": 71.14
-    },
-    {
-      "title": "Exploit for Improper Access Control in Widgetfactorylimited Jce",
-      "link": "https://sploitus.com/exploit?id=24AD2EE4-C8D6-52BB-8A59-5B15701A0B97&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-11-28T17:04:49+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC"
-      ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 66.27,
-      "priority_score": 71.1
-    },
-    {
-      "title": "CVE-2023-21768-POC",
-      "link": "https://vulners.com/kitploit/KITPLOIT:TOOLS-GITHUB-P4X1S-CVE-2023-21768-POC?utm_source=rss&utm_medium=rss&utm_campaign=rss",
-      "source": "Vulners.com RSS Feed",
-      "published": "2026-11-29T04:50:11+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
+        "Exploit / PoC",
+        "Identity / Access",
+        "Ransomware",
         "Windows / Microsoft"
       ],
-      "curated": false,
+      "curated": true,
       "signal_tier": "high",
-      "signal_score": 64.45,
-      "priority_score": 76.34
+      "signal_score": 70.01,
+      "priority_score": 87.91
     },
     {
-      "title": "CVE-2026-23744",
-      "link": "https://vulners.com/kitploit/KITPLOIT:TOOLS-GITHUB-OZCANPNG-CVE-2026-23744?utm_source=rss&utm_medium=rss&utm_campaign=rss",
-      "source": "Vulners.com RSS Feed",
-      "published": "2026-11-28T16:48:27+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs"
-      ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 64.45,
-      "priority_score": 73.53
-    },
-    {
-      "title": "CVE-2021-22205",
-      "link": "https://vulners.com/kitploit/KITPLOIT:TOOLS-GITHUB-ZZ-SOCMAP-CVE-2021-22205?utm_source=rss&utm_medium=rss&utm_campaign=rss",
-      "source": "Vulners.com RSS Feed",
-      "published": "2026-11-28T16:48:45+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs"
-      ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 64.45,
-      "priority_score": 73.01
-    },
-    {
-      "title": "CVE-2026-29000---pac4j-jwt-Authentication-Bypass-PoC",
-      "link": "https://vulners.com/kitploit/KITPLOIT:TOOLS-GITHUB-MANBAHADURTHAPA1248-CVE-2026-29000---PAC4J-JWT-AUTHENTICATION-BYPASS-POC?utm_source=rss&utm_medium=rss&utm_campaign=rss",
-      "source": "Vulners.com RSS Feed",
-      "published": "2026-11-28T20:52:22+00:00",
+      "title": "Zero-day vulnerability discovered in Cacti network monitoring platform",
+      "link": "https://www.scworld.com/brief/zero-day-vulnerability-discovered-in-cacti-network-monitoring-platform",
+      "source": "SCM feed for Latest",
+      "published": "2026-11-30T14:36:58+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
-        "Exploit / PoC"
+        "General Security"
       ],
-      "curated": false,
+      "curated": true,
       "signal_tier": "high",
-      "signal_score": 62.45,
-      "priority_score": 74.2
+      "signal_score": 69.37,
+      "priority_score": 85.99
     },
     {
-      "title": "Exploit for Improper Access Control in Widgetfactorylimited Jce",
-      "link": "https://vulners.com/githubexploit/24AD2EE4-C8D6-52BB-8A59-5B15701A0B97?utm_source=rss&utm_medium=rss&utm_campaign=rss",
-      "source": "Vulners.com RSS Feed",
-      "published": "2026-11-28T17:04:49+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Crypto / Web3",
-        "Exploit / PoC"
-      ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 62.45,
-      "priority_score": 73.73
-    },
-    {
-      "title": "Exploit for CVE-2026-125812",
-      "link": "https://vulners.com/githubexploit/4564C8A2-0287-5435-A654-FFDF6F8F4066?utm_source=rss&utm_medium=rss&utm_campaign=rss",
-      "source": "Vulners.com RSS Feed",
-      "published": "2026-11-28T17:42:21+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC"
-      ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 62.45,
-      "priority_score": 72.17
-    },
-    {
-      "title": "CVE-2026-29000---pac4j-jwt-Authentication-Bypass-PoC exploit",
-      "link": "https://sploitus.com/exploit?id=KITPLOIT:TOOLS-GITHUB-MANBAHADURTHAPA1248-CVE-2026-29000---PAC4J-JWT-AUTHENTICATION-BYPASS-POC&utm_source=rss&utm_medium=rss",
+      "title": "nginx2root-poc exploit",
+      "link": "https://sploitus.com/exploit?id=97DDB49F-112B-5F99-8FB1-AC4C07343ECE&utm_source=rss&utm_medium=rss",
       "source": "Sploitus – Exploits",
-      "published": "2026-11-28T20:52:22+00:00",
+      "published": "2026-11-30T02:30:24+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
       "curated": true,
       "signal_tier": "high",
-      "signal_score": 62.27,
-      "priority_score": 82.11
+      "signal_score": 68.28,
+      "priority_score": 81.21
     },
     {
-      "title": "CVE-2024-38077-POC exploit",
-      "link": "https://sploitus.com/exploit?id=KITPLOIT:TOOLS-GITHUB-SECSTARBOT-CVE-2024-38077-POC&utm_source=rss&utm_medium=rss",
+      "title": "cve-reports exploit",
+      "link": "https://sploitus.com/exploit?id=9D6C1179-343F-5F43-9E3E-825A965D4E41&utm_source=rss&utm_medium=rss",
       "source": "Sploitus – Exploits",
-      "published": "2026-11-28T16:48:43+00:00",
+      "published": "2026-11-30T01:41:43+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC"
+      ],
+      "curated": false,
+      "signal_tier": "high",
+      "signal_score": 68.28,
+      "priority_score": 70.99
+    },
+    {
+      "title": "CVE-2016-5195: Privilege escalation via race in memory management (Update: proof of concept on GitHub published)",
+      "link": "https://cve.now/CVE-2016-5195",
+      "source": "cve.now - CISA Known Exploited Vulnerabilities",
+      "published": "2026-11-30T02:11:13+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC",
+        "Linux / Unix"
+      ],
+      "curated": true,
+      "signal_tier": "high",
+      "signal_score": 67.41,
+      "priority_score": 87.97
+    },
+    {
+      "title": "CVE-2026-90436: Apache Axis remote class instantiation in SOAP fault parsing (Update: Nuclei template published)",
+      "link": "https://cve.now/CVE-2026-90436",
+      "source": "cve.now - CISA Known Exploited Vulnerabilities",
+      "published": "2026-11-30T11:01:13+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC"
+      ],
+      "curated": false,
+      "signal_tier": "high",
+      "signal_score": 67.41,
+      "priority_score": 80.44
+    },
+    {
+      "title": "CVE-2023-6019: Ray Project Ray unauthenticated command execution in cpu_profile parameter (Update: Nuclei template published)",
+      "link": "https://cve.now/CVE-2023-6019",
+      "source": "cve.now - Critical vulnerabilities",
+      "published": "2026-11-30T11:11:13+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
       "curated": true,
       "signal_tier": "high",
-      "signal_score": 62.27,
-      "priority_score": 81.02
+      "signal_score": 67.39,
+      "priority_score": 89.09
+    },
+    {
+      "title": "Exploit-CVE-2025-24801",
+      "link": "https://vulners.com/kitploit/KITPLOIT:TOOLS-GITHUB-R1BEIRIN-EXPLOIT-CVE-2025-24801?utm_source=rss&utm_medium=rss&utm_campaign=rss",
+      "source": "Vulners.com RSS Feed",
+      "published": "2026-11-30T03:25:02+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC",
+        "Web / API Security"
+      ],
+      "curated": false,
+      "signal_tier": "high",
+      "signal_score": 66.47,
+      "priority_score": 74.12
+    },
+    {
+      "title": "CVE-2026-115560",
+      "link": "https://vulners.com/kitploit/KITPLOIT:TOOLS-GITHUB-GOOGLESKY-CVE-2026-115560?utm_source=rss&utm_medium=rss&utm_campaign=rss",
+      "source": "Vulners.com RSS Feed",
+      "published": "2026-11-30T03:24:20+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC"
+      ],
+      "curated": false,
+      "signal_tier": "high",
+      "signal_score": 64.47,
+      "priority_score": 74.12
+    },
+    {
+      "title": "CVE-2022-1015",
+      "link": "https://vulners.com/kitploit/KITPLOIT:TOOLS-GITHUB-PQLX-CVE-2022-1015?utm_source=rss&utm_medium=rss&utm_campaign=rss",
+      "source": "Vulners.com RSS Feed",
+      "published": "2026-11-30T03:25:15+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Linux / Unix",
+        "Exploit / PoC"
+      ],
+      "curated": false,
+      "signal_tier": "high",
+      "signal_score": 64.47,
+      "priority_score": 74.09
     }
   ]
 }
