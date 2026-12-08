@@ -1,24 +1,59 @@
 {
-  "generated_at": "2026-12-07T19:12:39.684140+00:00",
-  "analysis_date": "2026-12-07",
+  "generated_at": "2026-12-08T18:16:50.887519+00:00",
+  "analysis_date": "2026-12-08",
   "provider": "openai",
   "model": "gpt-6.1-sol",
   "window_hours": 24,
   "source_file": "data/news_recent.json",
-  "source_generated_at": "2026-12-07T14:56:14.515896+00:00",
+  "source_generated_at": "2026-12-08T15:33:22.540556+00:00",
   "source_days_back": 30,
-  "source_total_items": 65931,
-  "total_items_in_window_all": 2086,
-  "total_items_in_window_curated": 11,
-  "total_items_in_window_selected": 40,
+  "source_total_items": 66161,
+  "total_items_in_window_all": 1535,
+  "total_items_in_window_curated": 16,
+  "total_items_in_window_selected": 49,
   "context_selection_policy": "curated-plus-operational-signal-v1",
-  "morning_call_markdown": "### Executive Summary\n- **Prioritize exposed Exchange and NetScaler systems:** reporting describes active exploitation; Exchange mitigation verification and appliance exposure checks should lead today’s response.\n- **Protect credentials and recovery infrastructure:** exploited Azure/PingIDM and backup-product flaws could threaten API access, identity administration and recoverability—high-impact dependencies for financial operations.\n- **Evidence caveat:** this briefing uses the supplied reporting, not independently verified advisories. Confirm affected versions and mitigations with vendors; feed severity labels conflict, and public PoC availability alone does not prove exploitation.\n\n### High-priority items (immediate attention)\n\n**1. Exchange OWA zero-day — CVE-2026-145693**\n- **What happened:** [Reporting and NHS alert](https://digital.nhs.uk/cyber-alerts/2026/cc-4909) describe actively exploited OWA XSS; no permanent patch is reported available.\n- **Operational impact:** malicious email can execute JavaScript in a recipient’s webmail session, enabling mailbox abuse; this is not evidence of server-side RCE.\n- **Today:** messaging owners must verify Microsoft’s current emergency mitigation is enabled and applied; hunt affected mailboxes for suspicious messages, sends and rule changes.\n\n**2. Internet-facing NetScaler ADC/Gateway — CVE-2026-88771**\n- **What happened:** [Secondary reporting](https://cve.now/CVE-2026-88771) describes exploited unauthenticated RCE with public tooling; another exploit listing also references CVE-2026-88772.\n- **Operational impact:** compromise of a remote-access appliance can expose privileged access and provide an entry point toward sensitive financial systems.\n- **Today:** reconcile external exposure and versions against Citrix guidance, then patch or restrict affected services; preserve appliance evidence and investigate compromise indicators rather than treating patching as clearance.\n\n**3. Azure API Management and PingIDM — exploited credential/identity exposure**\n- **What happened:** [Reporting](https://www.csoonline.com/article/4257305/cisa-sounds-the-alarm-on-exploited-azure-and-pingidm-flaws.html) describes exploited APIM CVE-2026-139934 and two PingIDM flaws; Microsoft reportedly remediated the cloud vulnerability.\n- **Operational impact:** stolen API secrets can remain usable after service remediation; compromised identity-management infrastructure could enable unauthorized account or access changes.\n- **Today:** cloud/IAM owners should confirm affected scope and vendor-required actions; identify potentially exposed secrets and coordinate rotation, revocation and dependent-service validation.\n\n**4. Backup management platforms — Veeam and Acronis**\n- **What happened:** reports describe active exploitation affecting [Veeam Service Provider Console](https://www.scworld.com/brief/veeam-vulnerabilities-under-active-exploitation) and Acronis backup extensions for hosting-control panels.\n- **Operational impact:** compromised backup administration could undermine recovery and facilitate destructive activity; these reports do not establish exposure of every Veeam or Acronis product.\n- **Today:** verify exact products, versions and management-plane reachability, including provider-managed instances; apply vendor fixes and investigate unauthorized backup-policy or administrator changes.\n\n**5. Active Directory privilege escalation — CVE-2026-118148**\n- **What happened:** a [public PoC report](https://cybersecuritynews.com/microsoft-active-directory-flaw-poc-released/) describes Kerberos service-identity hijacking; the vendor-described potential impact is SYSTEM privileges.\n- **Operational impact:** identity compromise could accelerate lateral movement, but the supplied PoC summary does not demonstrate the full claimed impact or establish active exploitation.\n- **Today:** Windows engineering should validate Microsoft’s advisory and deployed patch status; L3 should review suspicious service-account and directory changes around anomalous Kerberos activity.\n\n### Monitoring & detection recommendations\n- **Exchange — email trace, mailbox audit, IIS/OWA and proxy logs:** correlate suspicious-message access with unusual outbound mail or inbox-rule changes; preserve message IDs and relevant audit records.\n- **NetScaler — appliance audit/syslog, WAF and firewall:** investigate unexpected configuration changes, administrative sessions and outbound connections; correlate with suspicious external requests (T1190).\n- **Azure APIM — gateway diagnostics, Azure Activity and downstream API logs:** hunt unusual subscription-key use, new source networks and sensitive API access; check whether required logging was enabled.\n- **PingIDM — identity audit, provisioning and IdP logs:** review new administrators, entitlement changes, connector modifications and bulk provisioning; escalate changes without an approved ticket.\n- **Backups — console audit, EDR and storage logs:** alert on retention reductions, repository deletion, disabled jobs and new privileged users; correlate with remote access (T1490).\n- **Active Directory — DC security logs and directory-change auditing:** review unusual Kerberos requests alongside SPN, service-account or privileged-group changes; avoid treating ticket-volume anomalies alone as compromise.\n- **Cross-platform — SIEM correlation:** connect edge exploitation signals to identity changes and subsequent access to payment, treasury or privileged-management systems; prioritize sequences over isolated alerts.\n\n### Medium-term follow-ups\n- **Application dependencies:** inventory SuperTokens Go/Node, PraisonAIUI, Elementor and undici; validate vendor advisories before scheduling fixes. No active exploitation is established here for these items.\n- **Recovery assurance:** test isolated restores, immutable-backup enforcement and separate backup credentials; obtain evidence from managed backup providers, not only patch assurances.\n- **Exposure management:** reconcile CMDB, external discovery and vendor inventories for Exchange, remote-access appliances and management consoles; document ownership and mitigation expiry dates.\n- **Third-party risk:** assess whether Direct Energy/NRG exposure intersects customers or suppliers; treat LockBit attribution as a claim, not a confirmed intrusion path.\n- **Intelligence hygiene:** deduplicate exploit reposts, including Log4Shell; validate sparse CVE entries and contradictory impact claims before creating emergency changes or production detection rules.",
+  "morning_call_markdown": "### Executive Summary\n- **Prioritize Exchange OWA and PingIDM:** reported active exploitation threatens email sessions and identity infrastructure—direct paths to payment fraud, privileged access and wider compromise.\n- **Check exposed enterprise services next:** SharePoint, PaperCut and TrueConf have reported exploitation plus public PoCs; developer platforms and help desks add credential-theft and persistence risks.\n- **Confidence:** based on the supplied reporting, not independent validation. Confirm affected versions, mitigations and exploitation claims against vendor/CISA advisories; aggregator-only PoCs are leads, not confirmed incidents.\n\n### High-priority items (immediate attention)\n\n**1. Exchange OWA — active session-hijacking attacks**\n- **What happened:** CVE-2026-145693 reportedly enables malicious email content to execute JavaScript in authenticated OWA sessions; [CISA lists active exploitation](https://www.cisa.gov/news-events/alerts/2026/12/07/cisa-adds-one-known-exploited-vulnerability-catalog).\n- **Why it matters:** Treasury, payments and executive mailboxes face BEC and data-theft risk; this is browser-session abuse, not evidence of server-side RCE.\n- **Today:** Messaging owners must verify/reapply Microsoft’s currently prescribed emergency mitigation; SOC should investigate suspicious mailbox activity, prioritizing payment-authorizing users.\n\n**2. PingIDM — identity-server compromise**\n- **What happened:** CVE-2026-80325/80326 reportedly permit script execution and privilege escalation; exploitation and a public PoC are reported for this vulnerability set.\n- **Why it matters:** A low-privilege identity can potentially become a route into identity administration, downstream provisioning and privileged business applications.\n- **Today:** IAM owners should validate affected deployments and apply vendor fixes or restrictions; hunt policy-object changes, unexpected scripts and unauthorized provisioning activity.\n\n**3. Enterprise servers — exploitation plus accessible tooling**\n- **What happened:** Supplied reports identify exploited SharePoint CVE-2026-58644, PaperCut CVE-2026-81578 and TrueConf CVE-2026-72529, with newly public PoCs.\n- **Why it matters:** Collaboration, print-management and conferencing servers can provide internal access; separate Veeam Service Provider Console exploitation reports warrant urgent exposure validation.\n- **Today:** Match inventory and external exposure to vendor advisories, then patch/restrict affected services; prioritize TrueConf TCP/4307 and internet-accessible management interfaces for review.\n\n**4. osTicket — help-desk administrator persistence**\n- **What happened:** [Reporting on CVE-2026-144337](https://www.csoonline.com/article/4257936/one-email-could-plant-a-rogue-osticket-admin-and-the-patch-wont-evict-it.html) describes email-delivered ticket content abusing staff sessions to create rogue administrators.\n- **Why it matters:** Help-desk access can expose customer information and support impersonation; patching or deleting the ticket does not remove an already-created account.\n- **Today:** Confirm affected versions and available remediation with the vendor; audit administrator creation and role changes, preserving evidence before disabling unauthorized accounts.\n\n**5. Developer and AI platforms — execution and secret exposure**\n- **What happened:** New tooling targets Gogs CVE-2025-8110 and Flowise CVE-2026-46442; SAP Cloud SDK documentation reportedly exposes developers to npm dependency confusion.\n- **Why it matters:** Repository and AI-workflow hosts may hold deployment credentials, API keys and financial-data access; PoC publication alone does not establish exploitation.\n- **Today:** Identify affected Gogs/Flowise deployments and validate fixes; verify SAP-documented package names against official guidance before permitting installation in developer or CI environments.\n\n### Monitoring & detection recommendations\n- **Exchange/BEC — email audit, OWA/IIS, IdP and proxy logs:** correlate suspicious messages with unusual mailbox access, forwarding rules, delegate changes and outbound payment conversations. Absence of a new login does not exclude session abuse.\n- **PingIDM — application audit, provisioning, IdP and EDR logs:** flag low-privilege users changing policy objects, unexpected privileged provisioning and identity-server processes launching shells or making unusual outbound connections.\n- **Enterprise servers — EDR, web access and firewall logs:** investigate web-service processes spawning command interpreters, new executable files and outbound connections; review unexpected PaperCut configuration changes and TrueConf TCP/4307 access.\n- **osTicket — application/admin audit, inbound email and reverse-proxy logs:** correlate new administrators or privilege changes with ticket viewing; preserve suspicious ticket content and account-creation timestamps.\n- **Gogs/Flowise — repository audit, application logs and EDR:** investigate unexpected `.git/config` changes, unusual authenticated calls to `/api/v1/node-custom-function`, child shells and access to credential stores.\n- **SAP dependency confusion — package-proxy, CI and developer EDR logs:** review newly introduced package names, registry origins and installation-time execution; escalate unexpected access to CI secrets or cloud credentials.\n- **Triage discipline:** enrich alerts with asset exposure, service-account privileges and business criticality. Escalate corroborated execution or unauthorized identity changes immediately; preserve logs before containment alters evidence.\n\n### Medium-term follow-ups\n- **Close exposure gaps:** maintain owners and external-reachability records for messaging, IAM, print, backup, development and AI services—including supplier-managed deployments.\n- **Protect recovery infrastructure:** validate the Veeam exploitation report against vendor guidance; review management-plane segmentation, privileged access and independently tested recovery paths.\n- **Harden software acquisition:** enforce approved registries, package-name verification and controlled CI egress; assess whether affected SAP documentation was used in existing builds.\n- **Review emerging PoCs selectively:** validate Kestra, Hoppscotch, Crawl4AI, PHP-related and D-Link reports against deployed products; avoid emergency changes based solely on scores or aggregator entries.\n- **Track incomplete advisories:** obtain primary-source details for the reported HashiCorp release-key theft and Azure platform-side fix; assess artifact provenance and historical exposure without assuming all releases or tenants were compromised.",
   "highlights": [
     {
-      "title": "Microsoft warns of actively exploited Exchange Server zero-day vulnerability",
-      "link": "https://securityaffairs.com/204856/security/microsoft-warns-of-actively-exploited-exchange-server-zero-day-vulnerability.html",
+      "title": "Microsoft warns of actively exploited Exchange Server OWA vulnerability",
+      "link": "https://www.csoonline.com/article/4257645/microsoft-warns-of-actively-exploited-exchange-server-owa-vulnerability.html",
+      "source": "CSO Online",
+      "published": "2026-12-07T22:02:13+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Web / API Security",
+        "Exploit / PoC",
+        "Windows / Microsoft",
+        "General Security"
+      ],
+      "curated": true,
+      "signal_tier": "critical",
+      "signal_score": 100.0,
+      "priority_score": 86.68
+    },
+    {
+      "title": "Microsoft Exchange Server Zero-Day Actively Exploited in the Wild",
+      "link": "https://orca.security/resources/blog/microsoft-exchange-server-zero-day-actively-exploited-in-the-wild/",
+      "source": "Orca Security Blog",
+      "published": "2026-12-07T19:52:07+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Email Security / BEC",
+        "Phishing / Social Engineering",
+        "Windows / Microsoft",
+        "Exploit / PoC",
+        "Vendors / Product Security"
+      ],
+      "curated": true,
+      "signal_tier": "critical",
+      "signal_score": 100.0,
+      "priority_score": 86.4
+    },
+    {
+      "title": "U.S. CISA adds Microsoft Exchange Server flaw to its Known Exploited Vulnerabilities catalog",
+      "link": "https://securityaffairs.com/204892/hacking/u-s-cisa-adds-microsoft-exchange-server-flaw-to-its-known-exploited-vulnerabilities-catalog.html",
       "source": "Security Affairs",
-      "published": "2026-12-07T11:08:02+00:00",
+      "published": "2026-12-07T19:07:14+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Threat Actors / APT",
@@ -28,108 +63,60 @@
       ],
       "curated": true,
       "signal_tier": "critical",
-      "signal_score": 92.9,
-      "priority_score": 88.44
+      "signal_score": 94.89,
+      "priority_score": 83.99
     },
     {
-      "title": "CC-4909 - Active Exploitation of Vulnerability in Microsoft Exchange Server (CVE-2026-145693)",
-      "link": "https://digital.nhs.uk/cyber-alerts/2026/cc-4909",
-      "source": "NHS Digital - Cyber Alert Feed",
-      "published": "2026-12-07T14:11:00+00:00",
+      "title": "0day Rubbish batch 20 - 6 advisories (1 unauthenticated) in closed-source products",
+      "link": "https://seclists.org/fulldisclosure/2026/Dec/16",
+      "source": "Full Disclosure",
+      "published": "2026-12-08T07:14:18+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
-        "Windows / Microsoft",
-        "Exploit / PoC",
-        "Government / CERT"
+        "Web / API Security",
+        "Network / OT / ICS",
+        "OSINT / Community"
       ],
       "curated": true,
       "signal_tier": "critical",
-      "signal_score": 87.04,
-      "priority_score": 89.35
+      "signal_score": 93.93,
+      "priority_score": 86.76
     },
     {
-      "title": "CVE-2026-145693: Microsoft Exchange Zero-Day Exploited in Active Attacks",
-      "link": "https://socprime.com/blog/cve-2026-145693-microsoft-exchange-zero-day-exploited-in-active-attacks/",
-      "source": "SOC Prime Blog",
-      "published": "2026-12-07T13:35:57+00:00",
+      "title": "Critical PingIDM Vulnerabilities Actively Exploited in the Wild",
+      "link": "https://orca.security/resources/blog/critical-pingidm-vulnerabilities-actively-exploited-in-the-wild/",
+      "source": "Orca Security Blog",
+      "published": "2026-12-07T19:50:36+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
-        "Windows / Microsoft",
+        "Cloud / SaaS",
         "Exploit / PoC",
         "Vendors / Product Security"
       ],
       "curated": true,
       "signal_tier": "critical",
-      "signal_score": 80.97,
-      "priority_score": 89.47
+      "signal_score": 89.34,
+      "priority_score": 85.76
     },
     {
-      "title": "InfoSec News Nuggets – 12/07/2026",
-      "link": "https://aboutdfir.com/infosec-news-nuggets-12-07-2026/",
-      "source": "AboutDFIR – The Definitive Compendium Project",
-      "published": "2026-12-07T11:19:04+00:00",
+      "title": "CVE-2026-80325: Ping Identity PingIDM code execution via policy object validation (Update: proof of concept on GitHub published)",
+      "link": "https://cve.now/CVE-2026-80325",
+      "source": "cve.now - CISA Known Exploited Vulnerabilities",
+      "published": "2026-12-08T08:31:13+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
-        "Web / API Security",
-        "Windows / Microsoft",
-        "Crypto / Web3",
-        "Exploit / PoC",
-        "Detection Engineering"
-      ],
-      "curated": false,
-      "signal_tier": "critical",
-      "signal_score": 78.81,
-      "priority_score": 77.91
-    },
-    {
-      "title": "Exploit for CVE-2026-140348",
-      "link": "https://vulners.com/githubexploit/C21D5377-5B05-5731-9B95-8B5034DF193B?utm_source=rss&utm_medium=rss&utm_campaign=rss",
-      "source": "Vulners.com RSS Feed",
-      "published": "2026-12-07T13:33:57+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Supply Chain / Software",
         "Exploit / PoC"
-      ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 70.44,
-      "priority_score": 76.29
-    },
-    {
-      "title": "Microsoft Warns of Exploited Exchange Zero-Day",
-      "link": "https://www.securityweek.com/microsoft-warns-of-exploited-exchange-zero-day/",
-      "source": "SecurityWeek",
-      "published": "2026-12-07T07:48:45+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC",
-        "General Security"
       ],
       "curated": true,
       "signal_tier": "high",
-      "signal_score": 69.81,
-      "priority_score": 85.37
+      "signal_score": 77.25,
+      "priority_score": 88.71
     },
     {
-      "title": "elementor-cve-2026-109883-poc",
-      "link": "https://vulners.com/kitploit/KITPLOIT:TOOLS-GITHUB-Z6UGL6U-ELEMENTOR-CVE-2026-109883-POC?utm_source=rss&utm_medium=rss&utm_campaign=rss",
-      "source": "Vulners.com RSS Feed",
-      "published": "2026-12-07T12:48:04+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Web / API Security"
-      ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 68.44,
-      "priority_score": 75.98
-    },
-    {
-      "title": "Exploit for Improper Input Validation in Citrix Netscaler_Application_Delivery_Controller",
-      "link": "https://sploitus.com/exploit?id=6E264EBC-4277-58CC-B8B7-283032F28932&utm_source=rss&utm_medium=rss",
+      "title": "Exploit for CVE-2026-45140",
+      "link": "https://sploitus.com/exploit?id=08EB92E0-453D-5091-8166-9D44C7299D98&utm_source=rss&utm_medium=rss",
       "source": "Sploitus – Exploits",
-      "published": "2026-12-07T14:23:33+00:00",
+      "published": "2026-12-08T14:25:45+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
@@ -137,13 +124,13 @@
       "curated": false,
       "signal_tier": "high",
       "signal_score": 68.23,
-      "priority_score": 74.27
+      "priority_score": 74.08
     },
     {
-      "title": "Exploit for CVE-2026-116512",
-      "link": "https://sploitus.com/exploit?id=23774F51-D636-5178-B22E-7FECD3C7A1CE&utm_source=rss&utm_medium=rss",
+      "title": "Exploit for CVE-2026-59167",
+      "link": "https://sploitus.com/exploit?id=68DD3BA3-B90C-5E09-94D0-E4B44CF7C56A&utm_source=rss&utm_medium=rss",
       "source": "Sploitus – Exploits",
-      "published": "2026-12-07T14:09:01+00:00",
+      "published": "2026-12-08T14:20:42+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
@@ -151,13 +138,13 @@
       "curated": false,
       "signal_tier": "high",
       "signal_score": 68.23,
-      "priority_score": 74.2
+      "priority_score": 74.06
     },
     {
-      "title": "Exploit for CVE-2026-120442",
-      "link": "https://sploitus.com/exploit?id=EA3ED2FB-502A-5957-817F-C6C09CA4FFC1&utm_source=rss&utm_medium=rss",
+      "title": "Exploit for CVE-2026-45695",
+      "link": "https://sploitus.com/exploit?id=56BA7CD6-7953-5FEE-B337-D478CCC97E57&utm_source=rss&utm_medium=rss",
       "source": "Sploitus – Exploits",
-      "published": "2026-12-07T13:54:05+00:00",
+      "published": "2026-12-08T13:54:52+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
@@ -165,7 +152,21 @@
       "curated": false,
       "signal_tier": "high",
       "signal_score": 68.23,
-      "priority_score": 74.14
+      "priority_score": 73.94
+    },
+    {
+      "title": "Exploit for CVE-2026-46339",
+      "link": "https://sploitus.com/exploit?id=5BACBF5A-0636-5ACC-B7F1-53D6C5896200&utm_source=rss&utm_medium=rss",
+      "source": "Sploitus – Exploits",
+      "published": "2026-12-08T13:46:57+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC"
+      ],
+      "curated": false,
+      "signal_tier": "high",
+      "signal_score": 68.23,
+      "priority_score": 73.91
     }
   ]
 }
