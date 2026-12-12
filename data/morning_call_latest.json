@@ -1,173 +1,166 @@
 {
-  "generated_at": "2026-12-11T23:26:27.512391+00:00",
-  "analysis_date": "2026-12-11",
+  "generated_at": "2026-12-12T22:06:17.282592+00:00",
+  "analysis_date": "2026-12-12",
   "provider": "openai",
   "model": "gpt-6.1-sol",
   "window_hours": 24,
   "source_file": "data/news_recent.json",
-  "source_generated_at": "2026-12-11T12:06:40.550598+00:00",
+  "source_generated_at": "2026-12-12T21:50:44.368268+00:00",
   "source_days_back": 30,
-  "source_total_items": 64750,
-  "total_items_in_window_all": 971,
-  "total_items_in_window_curated": 15,
+  "source_total_items": 62787,
+  "total_items_in_window_all": 1217,
+  "total_items_in_window_curated": 5,
   "total_items_in_window_selected": 40,
   "context_selection_policy": "curated-plus-operational-signal-v1",
-  "morning_call_markdown": "### Executive Summary\n- **Prioritize internet-facing Microsoft web applications and security appliances:** supplied reporting describes active exploitation of IIS/ASP.NET, Fortinet management platforms and PAN-OS.\n- **Protect availability and privileged access:** firewall disruption, stolen configurations and compromised management systems could affect payment connectivity, remote access and segmentation.\n- **Today’s objective:** confirm exposure, initiate emergency remediation and hunt for existing compromise. Details below rely on supplied reporting; validate affected versions and mitigations against vendor advisories.\n\n### High-priority items (immediate attention)\n\n**1. Microsoft IIS/ASP.NET: two distinct exploited vulnerabilities**\n- **What happened:** CVE-2026-105519 received an emergency patch; separate NemesIIS/ASP.NET CVE-2026-142748 exploitation includes observed malware uploads.\n- **Operational impact:** exposed customer portals and APIs risk unauthorized access and potentially code execution; do not assume one update resolves both vulnerabilities.\n- **Today:** identify affected applications and expedite applicable patches; hunt exposed hosts for compromise, prioritizing authentication-sensitive and transaction-facing services. [CIRCL](https://www.circl.lu/pub/tr-107/)\n\n**2. Fortinet management compromise and ransomware exposure**\n- **What happened:** FortiManager/FortiAnalyzer CVE-2026-147577 is reportedly exploited; separate reporting describes stolen configurations from 238 compromised FortiGate firewalls.\n- **Operational impact:** management-plane compromise can expose credentials and enable downstream network changes; the FortiGate campaign is **not established as linked** to this CVE.\n- **Today:** restrict management access and apply vendor fixes; compare appliance activity and configurations against approved changes, investigating vendor IOC matches. [Reporting](https://socprime.com/blog/cve-2026-147577-critical-fortinet-fortimanager-and-fortianalyzer-vulnerability-actively-exploited-in-the-wild/)\n\n**3. PAN-OS: exploited flaw threatens firewall availability**\n- **What happened:** CVE-2026-0342 involves SAML signature validation; supplied reporting confirms exploitation causing firewall-service denial of service.\n- **Operational impact:** disruption could interrupt critical financial connectivity; do not infer successful authentication bypass or code execution from the supplied summary.\n- **Today:** validate affected versions/configurations and expedite vendor remediation; alert on authentication anomalies, service crashes and unexpected HA failovers. [Reporting](https://www.csoonline.com/article/4259711/palo-alto-networks-fixes-actively-exploited-flaw-in-pan-os-firewalls.html)\n\n**4. pgAdmin: public authentication-bypass PoC**\n- **What happened:** CVE-2026-145783 reportedly permits impersonation of known users in server-mode pgAdmin with **non-default Kerberos authentication** enabled.\n- **Operational impact:** affected database administration interfaces could expose privileged workflows; PoC publication alone does not establish exploitation in the wild.\n- **Today:** identify this specific configuration and restrict access to trusted administration paths; confirm fixed versions and review unexpected successful logins. [Details](https://cve.now/CVE-2026-145783)\n\n**5. Exchange: critical unauthenticated RCE exposure**\n- **What happened:** CIRCL reports Exchange Server SE fixes for CVE-2026-118158 and CVE-2026-132575, both described as unauthenticated RCE vulnerabilities.\n- **Operational impact:** exposed mail infrastructure is a high-value entry point; active exploitation is not established by the supplied Exchange advisory summary.\n- **Today:** confirm applicability and patch status with messaging owners; prioritize exposed affected servers and investigate unusual web-worker or PowerShell activity. [CIRCL](https://www.circl.lu/pub/tr-108/)\n\n### Monitoring & detection recommendations\n- **IIS/ASP.NET — WAF, reverse-proxy and IIS logs:** hunt unusual encoded/normalized paths and access to protected routes without expected authentication; correlate with application sessions.\n- **Web compromise — EDR and Windows logs:** alert on unexpected `w3wp.exe` child shells, web-root executable writes and new outbound connections; correlate signals before escalation. **T1190 / T1505.003**\n- **Fortinet — administrative audit, configuration and network logs:** investigate unknown administrators, unapproved configuration exports, policy changes and management-originated connections to internal systems.\n- **PAN-OS — system, authentication and HA logs:** correlate SAML errors with process restarts, service outages and failovers; route availability events to network operations immediately.\n- **pgAdmin — application, reverse-proxy and database audit logs:** review unexpected successful Kerberos-associated logins and subsequent database access from unfamiliar sources.\n- **Exchange/SharePoint — EDR, IIS and application audit logs:** hunt web shells, anomalous privileged sessions and unexpected administrative execution; SharePoint reporting warrants retrospective review beyond patch dates.\n- **Credential misuse — VPN, IdP and privileged-access logs:** correlate unusual administrative logins with appliance configuration access; escalate suspected credential theft even without an IOC match. **T1078**\n\n### Medium-term follow-ups\n- **Vulnerability management:** reconcile the reported TeamCity and wider KEV additions with the actual catalog; assign owners and deadlines after confirming product applicability.\n- **Appliance recovery:** update playbooks for credential rotation, trusted configuration restoration and vendor-assisted integrity checks; reported NetScaler bootkit persistence means firmware updates alone may be insufficient.\n- **Exposure reduction:** remove public administration interfaces, enforce privileged-access paths and verify that appliance logs reach the SIEM even during local disruption.\n- **Conditional patch backlog:** assess Apache HTTP/2 and OpenShift reports against deployed versions; validate CAPEv2 exposure where SOC malware-analysis infrastructure uses it.\n- **Handover accountability:** record affected asset counts, compensating controls, patch verification, hunt results and unresolved telemetry gaps; retain an owner and next checkpoint for every exception.",
+  "morning_call_markdown": "### Executive Summary\n- **Prioritize internet-facing IIS and PHP services:** supplied reporting describes active exploitation and public tooling. Identify exposed banking, customer-portal and API infrastructure; initiate emergency remediation where affected.\n- **Protect virtualization and identity infrastructure:** reported vCenter authentication bypass and OpenAM/OAuth weaknesses could expose privileged management access, customer sessions and connected cloud services.\n- **Confidence caveat:** this briefing uses supplied summaries, not independently verified advisories. Validate CVEs, affected versions, fixes and KEV status against vendor/CISA sources; feed labels and duplicate “exploit” posts are not proof.\n\n### High-priority items (immediate attention)\n\n#### 1. IIS access bypass / potential RCE — CVE-2026-105519\n- **What happened:** [FortiGuard reporting](https://fortiguard.fortinet.com/threat-signal-report/6713) describes an exploited IIS path-equivalence flaw; companion reports cite emergency Windows updates released December 10.\n- **Operational impact:** unauthenticated access-control bypass, with potential RCE depending on configuration, threatens exposed portals and APIs; patching alone does not exclude earlier compromise.\n- **Today:** Windows owners must validate applicability and deploy the emergency update; SOC should retrospectively hunt exposed IIS hosts and escalate suspicious execution immediately.\n\n#### 2. PHP unauthenticated RCE — CVE-2026-109618 / CVE-2026-109619\n- **What happened:** supplied [PHP reporting](https://cve.now/CVE-2026-109619) describes request-memory corruption, exploitation and newly available Metasploit modules for both vulnerabilities.\n- **Operational impact:** execution as the web-worker account could expose application secrets, customer data and database credentials, including on internally hosted services.\n- **Today:** application owners should inventory deployed PHP runtimes and confirm vendor-fixed packages; restrict access to vulnerable services pending remediation through approved emergency-change procedures.\n\n#### 3. vCenter authentication bypass — CVE-2026-123890\n- **What happened:** a [secondary-source update](https://cve.now/CVE-2026-123890) reports a public Metasploit module targeting VMware Directory Service, including related Telco Cloud products.\n- **Operational impact:** reachable virtualization management infrastructure is a high-consequence target; unauthorized access could enable broader disruption, although this summary does not establish our exposure.\n- **Today:** virtualization owners must validate affected versions and vendor remediation; network/SOC teams should restrict management access to approved administration paths and review unusual directory-service activity.\n\n#### 4. Identity-platform weaknesses — OpenAM and OAuth integrations\n- **What happened:** reports describe OpenAM federation authorization gaps and SSRF, plus account-takeover weaknesses affecting certain Hanko, Nezha Dashboard, Better Auth and WordPress deployments.\n- **Operational impact:** affected identity components could enable account abuse or access to internal services; Hanko exposure specifically depends on deployments using default cryptographic keys.\n- **Today:** IAM owners should match products, versions and configurations against advisories; restrict affected optional registration/federation features and investigate unexpected identity links or OAuth clients.\n\n### Monitoring & detection recommendations\n- **IIS — WAF/reverse-proxy and IIS access logs:** hunt unusual path normalization or encoding, protected-resource access without expected authentication, and anomalous successful responses; correlate with host telemetry rather than treating URI patterns alone as exploitation.\n- **IIS/PHP — EDR, process and file telemetry:** alert on web workers spawning shells or interpreters, new executable/script files in web roots, and unexpected outbound connections; baseline legitimate application behavior. Relevant: T1190, T1505.003.\n- **PHP — application, PHP-FPM/web-server and OS logs:** correlate repeated memory errors or worker crashes with suspicious requests and subsequent process/file activity. Crashes alone are nonspecific; prioritize exposed, affected runtimes.\n- **vCenter — appliance, SSO/directory-service and firewall logs:** review access from non-administration networks, unexpected privileged sessions, account changes and unusual management operations; correlate with approved change windows and administrator activity.\n- **OAuth/federation — IdP and application audit logs:** investigate new client registrations, redirect-URI changes, unexpected account linking and unusual sessions following those events; prioritize privileged and customer-facing identities.\n- **OpenAM SSRF — proxy, DNS, firewall and cloud audit logs:** hunt identity-server connections to unexpected internal, loopback or link-local destinations, especially metadata services; correlate with registration requests referencing `sector_identifier_uri`.\n- **Escalation — correlate across sources:** unexpected web-worker execution, unauthorized management activity or suspicious identity changes warrants immediate L2/L3 review; preserve request, process and authentication evidence before approved containment.\n\n### Medium-term follow-ups\n- **Close exposure gaps:** reconcile CMDB, external attack-surface discovery and vulnerability scans for IIS, PHP, vCenter and identity services; record owners, remediation evidence and exceptions, including third-party-hosted portals.\n- **Strengthen identity defaults:** review Hanko key configuration, OAuth redirect restrictions, account-linking safeguards and OpenAM registration/federation exposure. Confirm supported vendor fixes rather than inferring safety from version numbers alone.\n- **Triage secondary application reports:** check dependency inventories for wkhtmltopdf Node wrappers, Langflow and LMDeploy. Validate affected versions and prerequisites before escalating; some feed entries explicitly contain defensive notes, not exploit code.\n- **Address Linux privilege-escalation backlog:** validate reported dbus/glibc issues against distribution advisories and backports; prioritize shared application hosts where an initial web compromise could become privileged access.\n- **Improve intelligence hygiene:** deduplicate repeated Microsoft PoC entries; treat the MOVEit CVE-2023-34362 post as resurfaced coverage, not a new vulnerability. No supplied item establishes a new financial-sector campaign or provides vetted IOCs.",
   "highlights": [
     {
-      "title": "CVE-2026-105519: Microsoft Patches Exploited IIS Zero-Day",
-      "link": "https://socradar.io/blog/cve-2026-105519-iis-zero-day-out-of-band-update/",
-      "source": "SOCRadar® Cyber Intelligence Inc.",
-      "published": "2026-12-11T11:29:00+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC",
-        "Windows / Microsoft"
-      ],
-      "curated": true,
-      "signal_tier": "critical",
-      "signal_score": 100.0,
-      "priority_score": 89.84
-    },
-    {
-      "title": "CVE-2026-105519: Frequently asked questions about Microsoft IIS zero-day vulnerability patched out of band",
-      "link": "https://www.tenable.com/blog/cve-2026-105519-frequently-asked-questions-about-microsoft-iis-zero-day-vulnerability-patched",
-      "source": "Tenable Blog",
-      "published": "2026-12-11T00:00:31+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC",
-        "Cloud / SaaS",
-        "Windows / Microsoft",
-        "Vendors / Product Security"
-      ],
-      "curated": true,
-      "signal_tier": "critical",
-      "signal_score": 100.0,
-      "priority_score": 88.69
-    },
-    {
-      "title": "NemesIIS Update; Microsoft IIS Emergency Patch CVE-2026-105519; Fortinet 0-Day (Dec 11th, 2026)",
-      "link": "https://isc.sans.edu/podcastdetail/10214",
-      "source": "SANS Internet Stormcenter Daily Cyber Security Podcast (Stormcast)",
-      "published": "2026-12-11T02:00:03+00:00",
+      "title": "Microsoft IIS Remote Code Execution Zero-Day",
+      "link": "https://fortiguard.fortinet.com/threat-signal-report/6713",
+      "source": "FortiGuard Labs | FortiGuard Center - Threat Signal Report",
+      "published": "2026-12-12T01:59:12+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC",
         "Malware / Payloads",
-        "Community / Briefing"
-      ],
-      "curated": false,
-      "signal_tier": "critical",
-      "signal_score": 97.32,
-      "priority_score": 78.89
-    },
-    {
-      "title": "TR-107 - Remote Code Execution in Microsoft IIS (CVE-2026-105519)",
-      "link": "https://www.circl.lu/pub/tr-107/",
-      "source": "CIRCL Luxembourg - Computer Incident Response Center Luxembourg Recent News",
-      "published": "2026-12-11T00:00:00+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC",
-        "Government / CERT"
-      ],
-      "curated": true,
-      "signal_tier": "critical",
-      "signal_score": 90.4,
-      "priority_score": 88.59
-    },
-    {
-      "title": "FortiManager CVE-2026-147577 and PAN-OS CVE-2026-0342 Under Attack",
-      "link": "https://socradar.io/blog/fortimanager-cve-2026-147577-pan-os-cve-2026-0342-exploited/",
-      "source": "SOCRadar® Cyber Intelligence Inc.",
-      "published": "2026-12-11T11:06:40+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Cloud / SaaS",
-        "Exploit / PoC"
-      ],
-      "curated": true,
-      "signal_tier": "critical",
-      "signal_score": 90.03,
-      "priority_score": 89.34
-    },
-    {
-      "title": "Palo Alto Networks fixes actively exploited flaw in PAN-OS firewalls",
-      "link": "https://www.csoonline.com/article/4259711/palo-alto-networks-fixes-actively-exploited-flaw-in-pan-os-firewalls.html",
-      "source": "CSO Online",
-      "published": "2026-12-11T11:21:09+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Identity / Access",
-        "Exploit / PoC",
-        "General Security"
-      ],
-      "curated": true,
-      "signal_tier": "critical",
-      "signal_score": 89.34,
-      "priority_score": 91.52
-    },
-    {
-      "title": "Updated advisory: Microsoft Windows unauthenticated remote code execution vulnerabilities actively exploited — Additional CVE associated",
-      "link": "https://ichi.global/alert?id=ichi-adv-202612-3d2e5f5848dc6ea8",
-      "source": "ICHI — Internet Cyber Health Index",
-      "published": "2026-12-11T01:57:06+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC",
-        "Identity / Access",
+        "Ransomware",
         "Windows / Microsoft"
       ],
       "curated": true,
       "signal_tier": "critical",
-      "signal_score": 87.73,
-      "priority_score": 90.96
+      "signal_score": 100.0,
+      "priority_score": 85.69
     },
     {
-      "title": "CVE-2026-147577: Critical Fortinet FortiManager and FortiAnalyzer Vulnerability Actively Exploited in the Wild",
-      "link": "https://socprime.com/blog/cve-2026-147577-critical-fortinet-fortimanager-and-fortianalyzer-vulnerability-actively-exploited-in-the-wild/",
-      "source": "SOC Prime Blog",
-      "published": "2026-12-11T11:45:48+00:00",
+      "title": "Exploit for Improper Resolution of Path Equivalence in Microsoft",
+      "link": "https://vulners.com/githubexploit/FA1A700B-BAC0-5FE9-9809-B0E2C18A5651?utm_source=rss&utm_medium=rss&utm_campaign=rss",
+      "source": "Vulners.com RSS Feed",
+      "published": "2026-12-12T03:55:55+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC",
-        "Ransomware",
-        "Vendors / Product Security"
+        "Windows / Microsoft"
       ],
-      "curated": true,
+      "curated": false,
       "signal_tier": "critical",
-      "signal_score": 87.47,
-      "priority_score": 92.09
+      "signal_score": 86.46,
+      "priority_score": 72.46
     },
     {
-      "title": "CC-4918 - Active Exploitation of IIS Vulnerability CVE-2026-105519",
-      "link": "https://digital.nhs.uk/cyber-alerts/2026/cc-4918",
-      "source": "NHS Digital - Cyber Alert Feed",
-      "published": "2026-12-11T10:15:00+00:00",
+      "title": "Microsoft Issues Emergency Patch for Another Actively Exploited IIS RCE Vulnerability",
+      "link": "https://lifeboat.com/blog/2026/12/microsoft-issues-emergency-patch-for-another-actively-exploited-iis-rce-vulnerability",
+      "source": "Lifeboat – Cybercrime & Malcode",
+      "published": "2026-12-12T08:26:30+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC",
-        "Government / CERT"
+        "Data Breaches / Leaks"
       ],
       "curated": true,
-      "signal_tier": "critical",
-      "signal_score": 87.38,
-      "priority_score": 90.75
+      "signal_tier": "high",
+      "signal_score": 75.28,
+      "priority_score": 82.8
     },
     {
-      "title": "Microsoft Releases Update to Address CVE-2026-105519",
-      "link": "https://blog.talosintelligence.com/microsoft-oob-cve-2026-105519/",
-      "source": "Cisco Talos Blog",
-      "published": "2026-12-11T01:30:30+00:00",
+      "title": "Exploit for CVE-2026-18407",
+      "link": "https://vulners.com/githubexploit/B74C0A6D-0811-5256-A049-56F0995C8FDD?utm_source=rss&utm_medium=rss&utm_campaign=rss",
+      "source": "Vulners.com RSS Feed",
+      "published": "2026-12-12T20:03:59+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC",
+        "Supply Chain / Software",
+        "Linux / Unix",
+        "Windows / Microsoft"
+      ],
+      "curated": false,
+      "signal_tier": "high",
+      "signal_score": 72.46,
+      "priority_score": 75.06
+    },
+    {
+      "title": "Exploit for CVE-2026-150649",
+      "link": "https://sploitus.com/exploit?id=F1D74DE1-4221-50DB-BFC6-EFA0661FF33F&utm_source=rss&utm_medium=rss",
+      "source": "Sploitus – Exploits",
+      "published": "2026-12-12T15:37:07+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
-      "curated": true,
-      "signal_tier": "critical",
-      "signal_score": 84.8,
-      "priority_score": 86.15
+      "curated": false,
+      "signal_tier": "high",
+      "signal_score": 70.16,
+      "priority_score": 72.37
+    },
+    {
+      "title": "Exploit for CVE-2026-18407",
+      "link": "https://sploitus.com/exploit?id=B74C0A6D-0811-5256-A049-56F0995C8FDD&utm_source=rss&utm_medium=rss",
+      "source": "Sploitus – Exploits",
+      "published": "2026-12-12T20:03:59+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC"
+      ],
+      "curated": false,
+      "signal_tier": "high",
+      "signal_score": 68.16,
+      "priority_score": 73.56
+    },
+    {
+      "title": "Exploit for CVE-2026-90898",
+      "link": "https://sploitus.com/exploit?id=13D85880-E1CF-5055-B951-1E300B5237B9&utm_source=rss&utm_medium=rss",
+      "source": "Sploitus – Exploits",
+      "published": "2026-12-12T18:01:57+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC"
+      ],
+      "curated": false,
+      "signal_tier": "high",
+      "signal_score": 68.16,
+      "priority_score": 73.02
+    },
+    {
+      "title": "Exploit for CVE-2026-95858",
+      "link": "https://sploitus.com/exploit?id=21D618C8-226F-5ACB-8F33-10CBF930F8E6&utm_source=rss&utm_medium=rss",
+      "source": "Sploitus – Exploits",
+      "published": "2026-12-12T02:04:10+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC"
+      ],
+      "curated": false,
+      "signal_tier": "high",
+      "signal_score": 68.16,
+      "priority_score": 68.74
+    },
+    {
+      "title": "Exploit for CVE-2026-150504",
+      "link": "https://sploitus.com/exploit?id=E848FCD3-24BA-53D2-A465-557B2AE365CF&utm_source=rss&utm_medium=rss",
+      "source": "Sploitus – Exploits",
+      "published": "2026-12-12T00:48:01+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC"
+      ],
+      "curated": false,
+      "signal_tier": "high",
+      "signal_score": 68.16,
+      "priority_score": 68.4
+    },
+    {
+      "title": "Exploit for Improperly Controlled Sequential Memory Allocation in Php",
+      "link": "https://sploitus.com/exploit?id=1C5DE6DC-E2B4-50D7-8F0A-F556A8A3D969&utm_source=rss&utm_medium=rss",
+      "source": "Sploitus – Exploits",
+      "published": "2026-12-12T00:40:40+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC"
+      ],
+      "curated": false,
+      "signal_tier": "high",
+      "signal_score": 68.16,
+      "priority_score": 68.37
     }
   ]
 }
