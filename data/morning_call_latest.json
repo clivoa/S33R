@@ -1,159 +1,163 @@
 {
-  "generated_at": "2026-12-13T21:28:07.601148+00:00",
-  "analysis_date": "2026-12-13",
+  "generated_at": "2026-12-15T01:32:06.947671+00:00",
+  "analysis_date": "2026-12-15",
   "provider": "openai",
   "model": "gpt-6.1-sol",
   "window_hours": 24,
   "source_file": "data/news_recent.json",
-  "source_generated_at": "2026-12-13T09:39:05.943524+00:00",
+  "source_generated_at": "2026-12-14T17:07:15.240457+00:00",
   "source_days_back": 30,
-  "source_total_items": 62591,
-  "total_items_in_window_all": 706,
-  "total_items_in_window_curated": 1,
+  "source_total_items": 61221,
+  "total_items_in_window_all": 1132,
+  "total_items_in_window_curated": 8,
   "total_items_in_window_selected": 40,
   "context_selection_policy": "curated-plus-operational-signal-v1",
-  "morning_call_markdown": "### Executive Summary\n- **Prioritize exposure checks for reported authentication bypasses in Ivanti Virtual Traffic Manager and Jpom**, plus unauthenticated file disclosure in OpenCats. Internet-facing management and recruitment systems come first.\n- **Assess account-takeover and container-host exposure:** better-auth emailOTP deployments and unpatched runc installations warrant targeted inventory and telemetry review—not indiscriminate exploit testing.\n- **Confidence caveat:** this briefing uses the supplied reporting, not independently verified advisories. Several aggregator labels conflict with underlying descriptions; **no active exploitation or financial-sector campaign is established by this dataset.**\n\n### High-priority items (immediate attention)\n\n**1. Administrative access: Ivanti Virtual Traffic Manager and Jpom**\n- **What happened:** Public PoCs are reported for Ivanti CVE-2026-141275 and Jpom CVE-2026-120201; Jpom reporting describes authentication bypass potentially leading to RCE.\n- **Operational impact:** Administrative compromise could enable traffic manipulation or abuse of deployment infrastructure; Jpom versions 2.10.0–2.11.12 are reportedly affected.\n- **Act today:** Identify deployments and restrict management access to approved administration paths; validate vendor advisories and review administrative activity before emergency remediation.\n\n**2. OpenCats: unauthenticated file disclosure**\n- **What happened:** New public exploit availability is reported for CVE-2019-13358, an XXE flaw in document conversion through uploaded DOCX/ODT files ([report](https://cve.now/CVE-2019-13358)).\n- **Operational impact:** Vulnerable recruitment systems could expose readable host files, potentially including application secrets or candidate information; this is renewed exploit visibility, not a newly discovered flaw.\n- **Act today:** Locate OpenCats and confirm vulnerable functionality; temporarily restrict document uploads or external access where remediation cannot be verified, preserving relevant application and web logs.\n\n**3. better-auth: conditional account takeover**\n- **What happened:** CVE-2026-150674 reportedly affects emailOTP account lookup with accent-insensitive databases; listed affected ranges are 1.3.7–before 1.7.16 and 1.8.0-beta.0–before beta.5.\n- **Operational impact:** Applications meeting both plugin and database conditions may face account takeover; package presence alone does not establish exposure.\n- **Act today:** Have application owners verify emailOTP use, database comparison behavior and vendor-fixed releases; investigate suspicious OTP-to-session sequences and revoke sessions where compromise is indicated.\n\n**4. Container infrastructure: renewed runc exploit visibility**\n- **What happened:** A new exploit-feed entry references CVE-2024-21626, an existing runc vulnerability; publication timing does not make this a new vulnerability.\n- **Operational impact:** Unremediated container hosts could expose host resources across isolation boundaries, especially where untrusted workloads or images run.\n- **Act today:** Verify actual node runtime versions and remediation status with platform owners; investigate unexpected host-filesystem access from containers and contain workloads showing compromise evidence.\n\n### Monitoring & detection recommendations\n- **Ivanti/Jpom — management audit, reverse-proxy and firewall logs:** Hunt successful administrative access from unusual sources, unexplained configuration changes, and activity without expected authentication records.\n- **Jpom — EDR and build/deployment audit logs:** Correlate new administrators or deployment changes with Java service processes spawning shells, downloading tools, or initiating unusual outbound connections.\n- **OpenCats — web access, upload and application logs:** Review document-upload activity, parser errors and unusual response sizes; correlate with unexpected file access where host telemetry supports it.\n- **OpenCats — DNS and egress telemetry:** Investigate unexpected outbound activity from document-processing hosts. Treat this as a behavioral hunt, not a confirmed network signature for the reported flaw.\n- **better-auth — application authentication and session logs:** Correlate OTP requests and successful sessions involving unusual email variants, new devices or changed source networks; escalate privileged-account anomalies.\n- **runc — runtime audit, EDR and Kubernetes logs:** Hunt container processes accessing unexpected host paths, sensitive files or host namespaces; correlate with image provenance and recent workload creation.\n- **Cross-cutting — SIEM correlation:** Review at least the last 24 hours, expanding where evidence warrants. Escalate successful access followed by privilege, configuration or credential changes—not isolated scanning alone.\n\n### Medium-term follow-ups\n- **Validate before broad action:** Obtain authoritative product mappings and affected versions for sparse Microsoft, Linux and other CVE-only reports; reported CVSS scores alone do not establish local urgency.\n- **Correct feed classification:** Deduplicate repeated Microsoft entries; the Homarr repository describes defensive notes, not exploit code, while CNIT471 is an intentionally vulnerable training VM.\n- **Review supporting applications:** Inventory changedetection.io, ntfy and Hanko; validate reported fixes at 0.71.3, 2.38.2 and 3.2.2 respectively, prioritizing exposed deployments and sensitive notification channels.\n- **Reduce persistent exposure:** Remove public management interfaces, enforce authenticated access to monitoring utilities, and review secrets accessible to recruitment, deployment and container services.\n- **Close the handover loop:** Assign owners and deadlines for exposure confirmation, remediation and telemetry gaps. Record explicit “not deployed” findings; run any PoC validation only in an approved isolated lab.",
+  "morning_call_markdown": "### Executive Summary\n- **Prioritize internet-facing IIS and Vite exposure:** reporting links active exploitation to ransomware and developer credential theft. Validate remediation and hunt for compromise in parallel.\n- **Check exposed collaboration and cloud-development services:** Mitel reports ongoing exploitation; new Google MCP Toolbox and ToolJet disclosures could expose privileged operations or downstream credentials.\n- **Evidence caveat:** this briefing uses the supplied reporting, not independently validated advisories. Confirm affected versions, CVE mappings and fixes with vendors; public exploit availability alone does not establish exploitation.\n\n### High-priority items (immediate attention)\n\n**1. IIS exploitation progressing to ransomware**\n- **What happened:** NemesIIS, reported as CVE-2026-142748, is being exploited to deploy ransomware; several exploit listings describe the same vulnerability. [Reporting](https://www.helpnetsecurity.com/2026/12/14/nemesiis-attacks-escalate-to-ransomware/)\n- **Operational impact:** Exposed IIS applications could provide entry into customer-service infrastructure and internal networks; patching does not remove existing persistence.\n- **Today:** Inventory exposed IIS and coordinate vendor-confirmed remediation, including required restarts; hunt affected servers for web shells, unusual child processes and persistence before closing tickets.\n\n**2. Vite exploitation targeting developer credentials**\n- **What happened:** Reporting identifies active exploitation of CVE-2026-140097 and backdoors stealing Claude Code, Codex and Antigravity credentials. [Reporting](https://www.csoonline.com/article/4260355/hackers-exploit-vite-flaw-to-steal-claude-code-codex-and-antigravity-credentials.html)\n- **Operational impact:** Compromised developer hosts may expose coding-tool tokens and provide access to repositories, build systems or cloud resources, depending on locally available credentials.\n- **Today:** Restrict exposed Vite development servers and coordinate validated patching; investigate affected hosts and revoke exposed credentials or sessions where compromise is suspected.\n\n**3. Mitel collaboration systems under active attack**\n- **What happened:** Mitel issued a revised hardening script for actively exploited MiCollab and MiVB SVI flaws while patches are pending. [Reporting](https://thehackernews.com/2026/12/mitel-issues-revised-micollab-hardening.html)\n- **Operational impact:** Internet-accessible collaboration infrastructure presents an entry point and a potential communications-availability risk; previous mitigation may need updating.\n- **Today:** Have the platform owner validate and apply the latest vendor hardening guidance; restrict unnecessary external access and review appliance activity for compromise.\n\n**4. Cloud tooling: authorization bypass and credential disclosure**\n- **What happened:** Google MCP Toolbox CVE-2026-115487 reportedly permits privileged tool execution under specific configurations; ToolJet CVE-2026-151642 exposes data-source credentials through public-app query responses.\n- **Operational impact:** Toolbox exposure depends on affected versions, tool-level authorization overrides and disabled `UseClientOAuth`; ToolJet leakage could enable downstream database access.\n- **Today:** Inventory both platforms and restrict affected endpoints pending vendor validation; upgrade affected ToolJet deployments to 4.0.11-lts or later and rotate credentials confirmed exposed. [Toolbox](https://cvefeed.io/vuln/detail/CVE-2026-115487) · [ToolJet](https://cvefeed.io/vuln/detail/CVE-2026-151642)\n\n### Monitoring & detection recommendations\n- **IIS — WAF, access logs and EDR:** correlate unusual requests with `w3wp.exe` spawning shells or scripting engines, new web-accessible files and unexpected outbound connections; prioritize exposed payment and customer-service applications.\n- **Ransomware follow-on — EDR and Windows events:** investigate IIS-originated service/task creation, credential-access alerts, backup tampering and rapid file changes. Escalate correlated activity immediately; isolate under the incident runbook.\n- **Vite — firewall, proxy and endpoint telemetry:** identify development-server exposure; correlate inbound connections with Node.js spawning unexpected processes, accessing credential files or establishing new outbound destinations.\n- **Stolen credentials — IdP, repository, CI/CD and cloud audit logs:** hunt new source networks, token use, privilege changes and pipeline modifications following suspicious developer-host activity; include coding-tool audit logs where available.\n- **Mitel — appliance, authentication, configuration and perimeter logs:** review unexpected administration, account changes, configuration exports and outbound sessions; preserve available logs before maintenance or rebuilds.\n- **Toolbox/ToolJet — reverse-proxy, application and cloud/database audit logs:** investigate unauthenticated privileged-tool requests, unusual public-app query volume and downstream actions by associated service identities; confirm logging coverage before declaring no impact.\n- **Secondary phishing — email, DNS, proxy and EDR:** review flood-relief and fake dating/modelling lures alongside suspicious PowerShell, Python or Sliver-like behavior. Obtain validated campaign indicators before deploying IOC-specific blocks.\n\n### Medium-term follow-ups\n- **Reconcile overlapping Microsoft reports:** validate the separate IIS-related CVE-2026-105519 and CVE-2026-145705 references against Microsoft guidance; do not assume NemesIIS remediation covers them.\n- **Review wireless and branch-device exposure:** identify MediaTek-based access points and Zyxel NR2101 devices, including backup connectivity. MediaTek exploitation remains speculative in the supplied discussion; seek vendor-confirmed firmware guidance.\n- **Clear applicable legacy/application backlog:** check Mobile Mouse network services and CMS Made Simple; assess StreamPipes, Airflow and ShareFile disclosures against deployed versions and required configurations before prioritizing changes.\n- **Harden developer and AI tooling:** prohibit unnecessary public development endpoints, minimize service-account privileges and standardize credential storage. Confirm that security telemetry covers development hosts, not only production servers.\n- **Validate third-party relevance:** determine whether the reported GitHub exposure affects institutional data or credentials. Treat Deloitte payroll reporting as contextual unless a direct relationship or notification establishes exposure.",
   "highlights": [
     {
-      "title": "Exploit for CVE-2026-150674",
-      "link": "https://sploitus.com/exploit?id=B757A164-D687-577E-8F37-B5AD60620FD6&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-13T08:03:51+00:00",
+      "title": "CISA Warns of Vite Improper Encoding RCE Vulnerability Exploited in Attacks",
+      "link": "https://cybersecuritynews.com/vite-improper-encoding-rce-vulnerability/",
+      "source": "Cyber Security News (FeedBurner)",
+      "published": "2026-12-14T08:41:22+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
-        "Exploit / PoC"
+        "Exploit / PoC",
+        "General Security"
       ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 68.15,
-      "priority_score": 73.6
+      "curated": true,
+      "signal_tier": "critical",
+      "signal_score": 82.92,
+      "priority_score": 87.38
     },
     {
-      "title": "CNIT471FinalProject exploit",
-      "link": "https://sploitus.com/exploit?id=B7C27BDF-E241-5C9C-90AC-1A60A2EF936E&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-13T06:51:00+00:00",
+      "title": "Re: Re: MediaTek mt_wifi AP driver: WPA2/WPA3 authentication bypass, SAE key recovery, pre-auth DoS, and more",
+      "link": "https://seclists.org/oss-sec/2026/q4/1141",
+      "source": "Open Source Security",
+      "published": "2026-12-14T05:39:59+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
-        "Exploit / PoC"
+        "Exploit / PoC",
+        "OSINT / Community"
       ],
-      "curated": false,
+      "curated": true,
       "signal_tier": "high",
-      "signal_score": 68.15,
-      "priority_score": 73.27
+      "signal_score": 76.12,
+      "priority_score": 82.5
     },
     {
-      "title": "Exploit for CVE-2026-140097",
-      "link": "https://sploitus.com/exploit?id=A4ACBBB2-E1F6-5E3A-8564-35A3731C01B4&utm_source=rss&utm_medium=rss",
+      "title": "zyxel-nr2101-rce exploit",
+      "link": "https://sploitus.com/exploit?id=99F811CA-F050-5FA2-ABFA-3731238324DE&utm_source=rss&utm_medium=rss",
       "source": "Sploitus – Exploits",
-      "published": "2026-12-13T05:25:50+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC"
-      ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 68.15,
-      "priority_score": 72.89
-    },
-    {
-      "title": "Exploit for CVE-2026-141110",
-      "link": "https://sploitus.com/exploit?id=F7F3376B-A88C-50A1-B430-E3BE4BCDA335&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-13T04:43:57+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC"
-      ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 68.15,
-      "priority_score": 72.7
-    },
-    {
-      "title": "Exploit for CVE-2026-141275",
-      "link": "https://sploitus.com/exploit?id=7D17BF49-27C3-501A-83AC-87FE64D1F289&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-13T01:58:50+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC"
-      ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 68.15,
-      "priority_score": 71.97
-    },
-    {
-      "title": "CVE-2019-13358: OpenCats unauthenticated file read via XXE in document parser (Update: proof of concept on GitHub published)",
-      "link": "https://cve.now/CVE-2019-13358",
-      "source": "cve.now - Critical vulnerabilities",
-      "published": "2026-12-13T02:01:00+00:00",
+      "published": "2026-12-14T10:22:12+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
       "curated": true,
       "signal_tier": "high",
-      "signal_score": 67.42,
-      "priority_score": 88.3
+      "signal_score": 68.14,
+      "priority_score": 83.22
     },
     {
-      "title": "Exploit for Improper Neutralization of Special Elements in Data Query Logic in Dromara Jpom",
-      "link": "https://sploitus.com/exploit?id=465996F3-C226-5967-91BB-6DEF552FC94E&utm_source=rss&utm_medium=rss",
+      "title": "Exploit for CVE-2026-142383",
+      "link": "https://sploitus.com/exploit?id=BA6915C1-BBF1-580A-9AD3-2CA4AFD7AC97&utm_source=rss&utm_medium=rss",
       "source": "Sploitus – Exploits",
-      "published": "2026-12-13T08:07:21+00:00",
+      "published": "2026-12-14T15:56:00+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
       "curated": false,
       "signal_tier": "high",
-      "signal_score": 66.15,
-      "priority_score": 73.61
+      "signal_score": 68.14,
+      "priority_score": 73.63
+    },
+    {
+      "title": "Exploit for CVE-2026-103934",
+      "link": "https://sploitus.com/exploit?id=951A2F2A-11A0-5CE4-84B3-ACEEEB96F930&utm_source=rss&utm_medium=rss",
+      "source": "Sploitus – Exploits",
+      "published": "2026-12-14T13:50:10+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC"
+      ],
+      "curated": false,
+      "signal_tier": "high",
+      "signal_score": 68.14,
+      "priority_score": 73.06
     },
     {
       "title": "Exploit for Code Injection in Microsoft",
-      "link": "https://sploitus.com/exploit?id=89C06618-EE28-59A0-B06D-85298A4B40D7&utm_source=rss&utm_medium=rss",
+      "link": "https://sploitus.com/exploit?id=59481F30-5340-5019-8737-D5224A9DD2AA&utm_source=rss&utm_medium=rss",
       "source": "Sploitus – Exploits",
-      "published": "2026-12-13T06:36:05+00:00",
+      "published": "2026-12-14T12:28:18+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
       "curated": false,
       "signal_tier": "high",
-      "signal_score": 66.15,
-      "priority_score": 73.2
+      "signal_score": 68.14,
+      "priority_score": 72.7
     },
     {
-      "title": "Exploit for Code Injection in Microsoft",
-      "link": "https://sploitus.com/exploit?id=BEF493AC-DC85-53BE-AAB5-E89FE3FFCD1C&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-13T04:24:41+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC"
-      ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 66.15,
-      "priority_score": 72.62
-    },
-    {
-      "title": "Exploit for Use After Free in Linux Linux_Kernel",
-      "link": "https://sploitus.com/exploit?id=9EBE653B-32D4-5DC2-B2EB-A4BD4124A65A&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-13T03:26:01+00:00",
+      "title": "CVE-2023-31902: Unauthenticated remote code execution in network server (Update: now rated critical)",
+      "link": "https://cve.now/CVE-2023-31902",
+      "source": "cve.now - Critical vulnerabilities",
+      "published": "2026-12-14T14:11:00+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC",
-        "Linux / Unix"
+        "Mobile Security"
       ],
-      "curated": false,
+      "curated": true,
       "signal_tier": "high",
-      "signal_score": 66.15,
-      "priority_score": 72.36
+      "signal_score": 67.36,
+      "priority_score": 90.55
+    },
+    {
+      "title": "CVE-2019-9053: CMS Made Simple unauthenticated SQL injection in News module (Update: Nuclei template published)",
+      "link": "https://cve.now/CVE-2019-9053",
+      "source": "cve.now - Critical vulnerabilities",
+      "published": "2026-12-14T07:11:00+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC",
+        "Web / API Security"
+      ],
+      "curated": true,
+      "signal_tier": "high",
+      "signal_score": 67.36,
+      "priority_score": 87.38
+    },
+    {
+      "title": "CVE-2026-105519: Microsoft remote code execution in IIS (Update: Nuclei template published)",
+      "link": "https://cve.now/CVE-2026-105519",
+      "source": "cve.now - CISA Known Exploited Vulnerabilities",
+      "published": "2026-12-14T06:41:00+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC",
+        "Windows / Microsoft"
+      ],
+      "curated": true,
+      "signal_tier": "high",
+      "signal_score": 67.22,
+      "priority_score": 87.85
+    },
+    {
+      "title": "NemesIIS-RCE-PoC exploit",
+      "link": "https://sploitus.com/exploit?id=641F0954-9669-5AC0-8E55-C7407EF7467A&utm_source=rss&utm_medium=rss",
+      "source": "Sploitus – Exploits",
+      "published": "2026-12-14T08:26:52+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC"
+      ],
+      "curated": true,
+      "signal_tier": "high",
+      "signal_score": 66.14,
+      "priority_score": 82.7
     }
   ]
 }
