@@ -1,162 +1,161 @@
 {
-  "generated_at": "2026-12-16T02:18:16.818213+00:00",
+  "generated_at": "2026-12-16T17:12:32.956798+00:00",
   "analysis_date": "2026-12-16",
   "provider": "openai",
   "model": "gpt-6.1-sol",
   "window_hours": 24,
   "source_file": "data/news_recent.json",
-  "source_generated_at": "2026-12-15T13:22:58.446732+00:00",
+  "source_generated_at": "2026-12-16T07:06:37.093033+00:00",
   "source_days_back": 30,
-  "source_total_items": 61541,
-  "total_items_in_window_all": 883,
-  "total_items_in_window_curated": 8,
+  "source_total_items": 62097,
+  "total_items_in_window_all": 1251,
+  "total_items_in_window_curated": 10,
   "total_items_in_window_selected": 40,
   "context_selection_policy": "curated-plus-operational-signal-v1",
-  "morning_call_markdown": "### Executive Summary\n- **Prioritize exposed IIS/ASP.NET and TeamCity systems:** reporting describes worm-driven IIS exploitation and actively exploited TeamCity RCE, putting customer services, build pipelines and credentials at risk.\n- **Check NetScaler management-plane exposure and compromised software distribution:** reported configuration theft and trojanized updates warrant targeted hunts, not patching alone.\n- **Intelligence caveat:** this briefing uses supplied reporting, not independently verified advisories. Validate affected versions and fixes; duplicate PoC posts are not separate campaigns, and one Citrix CVE mapping conflicts.\n\n### High-priority items (immediate attention)\n\n**1. IIS/ASP.NET exploitation — NemesIIS, CVE-2026-142748**\n- **What happened:** Reports describe a self-spreading worm exploiting ASP.NET RCE, with additional ransomware and cryptomining activity. [Source](https://securityaffairs.com/205607/hacking/eset-identified-a-self-spreading-worm-that-exploits-the-nemesiis-vulnerability.html)\n- **Operational impact:** Vulnerable public-facing applications could become entry points for lateral movement and service disruption; repeated exploit posts increase accessibility, not confidence.\n- **Today:** Identify affected internet-facing workloads and expedite the verified Microsoft fix; hunt exposed hosts for execution and propagation, isolating confirmed compromises through approved service-continuity procedures.\n\n**2. TeamCity unauthenticated RCE — CVE-2026-63077**\n- **What happened:** The supplied feed reports active exploitation/KEV listing and public exploit code for agent-polling deserialization RCE. [Source](https://cve.now/CVE-2026-63077)\n- **Operational impact:** Build-server compromise could expose repository credentials, signing material and deployment access, potentially affecting downstream financial applications.\n- **Today:** Validate the JetBrains advisory and CISA listing, then restrict access and remediate affected servers; investigate suspicious builds or credential access before treating patching as incident closure.\n\n**3. NetScaler management-plane vulnerabilities — separate issues**\n- **What happened:** Reporting links SVM authentication bypass **CVE-2026-141110** to configuration theft; Console privilege escalation **CVE-2026-141123** has a reported PoC. [Source](https://thehackernews.com/2026/12/suspected-ai-agent-exploits-critical.html)\n- **Operational impact:** Stolen configurations may expose secrets and trusted network details; the Console issue reportedly requires low-privilege credentials and same-segment access.\n- **Today:** Restrict management access and validate Citrix fixes; review configuration exports and admin activity. Resolve the conflicting PAN-OS attribution for CVE-2026-141123 before deploying product-specific detections.\n\n**4. Compromised installers and updates — DEUTZ/SerDia, Mailbird, WordPress**\n- **What happened:** Reports describe credential-stealing DEUTZ updates, compromised Mailbird Next 4.38.2 Windows x64 distribution, and a poisoned Popup Maker feed. [DEUTZ](https://securityaffairs.com/205569/ai/ai-assisted-supply-chain-attack-hits-hundreds-of-organizations-through-deutz-software.html) · [Mailbird](https://cybersecuritynews.com/mailbird-installers-compromised/)\n- **Operational impact:** Trusted update channels can introduce malware on corporate, contractor or facilities-support endpoints; relevance depends on actual installation and update history.\n- **Today:** Locate installations and match vendor-confirmed exposure windows, pausing affected distribution channels; isolate confirmed malicious executions and revoke exposed sessions or credentials from clean systems.\n\n### Monitoring & detection recommendations\n- **IIS — EDR + IIS/reverse-proxy logs:** Correlate unusual HTTP requests with `w3wp.exe` spawning shells, script engines or download utilities; escalate correlated execution, not request noise alone. **T1190, T1059**\n- **Worm/ransomware — firewall/NDR + EDR:** Hunt IIS hosts initiating unusual high-fan-out connections, followed by payload execution, recovery inhibition or mass file modification; distinguish approved scanners. **T1046, T1486**\n- **TeamCity — application/audit logs + EDR:** Review unexpected server-process children, agent registrations, build changes and artifact publication; correlate with proxy access and outbound connections.\n- **NetScaler — appliance audit/syslog + management firewall logs:** Hunt unusual successful admin access, configuration exports and account changes; correlate with unfamiliar source networks and outbound transfers.\n- **Supply chain — software inventory/update logs + EDR:** Trace affected installers and updater process trees to downloaded payloads and credential-store access; obtain validated hashes and exposure windows from vendors.\n- **Credential theft — IdP, VPN and SaaS audit logs:** Review sign-ins and session use for users of exposed endpoints; prioritize privileged accounts and access to payment operations or sensitive repositories. **T1078**\n- **Microsoft 365 spoofing — email gateway + message trace:** Investigate brand-impersonation messages and resulting clicks; correlate authentication results, redirects and user reports rather than assuming authenticated mail is trustworthy.\n\n### Medium-term follow-ups\n- **Application security:** Check Grails Spring Security dependencies against reported JWT-signature and startup-authorization flaws; confirm affected configurations and fixed releases with upstream maintainers.\n- **Web estate:** Inventory Directorist, Cornerstone, AMP for WP and Accept Stripe Payments; prioritize public customer-facing sites and verify supported fixes or compensating controls.\n- **Build-system hardening:** Review TeamCity segmentation, deployment privileges, signing-key isolation and artifact integrity; rotate secrets where investigation indicates exposure.\n- **Supplier assurance:** Include facilities vendors and contractors in software-distribution reviews; require incident scope, validated clean packages and recovery guidance from affected suppliers.\n- **Detection quality:** Deduplicate exploit-feed entries and retain ransomware coverage despite the reported Akira disruption; neither takedown headlines nor speculative “AI-assisted” attribution reduce behavioral risk.",
+  "morning_call_markdown": "### Executive Summary\n- **Prioritize exposed IIS/ASP.NET, ONLYOFFICE and vCenter assets:** supplied reporting describes active exploitation, including worm activity and ransomware associated with IIS compromises.\n- **Investigate trusted-software exposure:** compromised DEUTZ SerDia updates and Mailbird downloads reportedly delivered malware; affected endpoints may expose corporate credentials and sessions.\n- **Reporting caveat:** this briefing uses the supplied summaries, not independently verified advisories. Validate affected versions, fixes and exploitation details against vendor/CISA sources; keep the two reported IIS CVEs separate.\n\n### High-priority items (immediate attention)\n\n**1. IIS/ASP.NET exploitation — potential rapid spread**\n- **What happened:** Reports describe active exploitation of NemesIIS, **CVE-2026-142748**, and a separate Windows/IIS RCE, **CVE-2026-105519**; vendor fixes are reported available.\n- **Operational impact:** Public-facing banking applications could provide initial access; exposed configuration secrets and shared machine keys could extend compromise beyond the web server.\n- **Today:** Reconcile externally reachable IIS assets with verified patch/restart status; urgently hunt exposed servers and restrict access where remediation cannot be completed safely.\n\n**2. Broadcom VMware vCenter — management-plane compromise**\n- **What happened:** **CVE-2026-123903**, a VMware Directory Service authentication bypass, reportedly entered CISA KEV; coverage describes SSO-directory hijacking and secret theft.\n- **Operational impact:** Compromise threatens virtualization administration and potentially multiple critical workloads; management-network placement does not eliminate risk from already-compromised internal hosts.\n- **Today:** Validate affected builds and apply vendor remediation under emergency change control; restrict management access and review SSO, administrator and permission changes.\n\n**3. ONLYOFFICE Workspace — unauthenticated command execution**\n- **What happened:** **CVE-2026-142119** reportedly entered KEV; affected Workspace deployments running on Mono accept malicious ViewState, enabling execution as the service account.\n- **Operational impact:** An exposed collaboration platform could become a foothold for document theft, credential access and lateral movement without a legitimate user login.\n- **Today:** Identify affected Mono deployments and patch or restrict access pending remediation; investigate service-account execution and unexpected outbound traffic before closing the vulnerability ticket.\n\n**4. Compromised software distribution — SerDia and Mailbird**\n- **What happened:** [SerDia update infrastructure](https://www.bleepingcomputer.com/news/security/ai-powered-attack-hijacked-deutz-serdia-updates-to-push-infostealer/) reportedly distributed an infostealer; separate reporting says Mailbird official downloads contained malware.\n- **Operational impact:** SerDia may exist with facilities or generator-maintenance contractors; either compromise could expose credentials and browser sessions usable against financial-services systems.\n- **Today:** Search endpoint/software inventories and consult facilities/procurement for exposure; quarantine suspect installations pending vendor scope confirmation and initiate credential/session containment where compromise is indicated.\n\n### Monitoring & detection recommendations\n- **IIS/ONLYOFFICE — EDR and application logs:** Hunt web-service processes spawning shells, scripting engines or download utilities; correlate with unusual authentication-page requests. ATT&CK: **T1190, T1059**.\n- **Web-server persistence — EDR, file-integrity and IIS logs:** Review new or modified executable web content, services and scheduled tasks; prioritize changes following suspicious HTTP activity. ATT&CK: **T1505.003**.\n- **Worm/lateral movement — firewall, NDR and Windows logs:** Investigate new server-to-server scanning and unusual SMB, RPC or WinRM connections originating from web tiers; distinguish approved scanners.\n- **vCenter — SSO/Directory Service, appliance audit and network logs:** Hunt unexpected privileged logins, account/group changes and management connections from non-administration subnets; correlate with VM configuration changes.\n- **Supply-chain malware — EDR, proxy/DNS and software deployment logs:** Trace SerDia/Mailbird installer lineage and child processes; investigate browser credential-store access followed by unusual outbound connections. ATT&CK: **T1555.003**.\n- **Credential misuse — IdP, VPN, SaaS and privileged-access logs:** Review new devices, anomalous sessions, MFA changes and privilege use linked to suspect endpoints; revoke exposed sessions alongside password resets.\n- **Identity-library exposure — application authentication and IdP logs:** Where Net::SAML2 or Boruta is deployed, investigate successful application access without corresponding expected authentication/token events; gaps are leads, not proof.\n\n### Medium-term follow-ups\n- **Close with evidence:** Require asset-level version/build, installation and restart validation. Patching does not remove existing persistence; retain investigation findings separately from remediation status.\n- **Verify KEV deadlines:** Supplied reporting indicates **December 18** for vCenter and ONLYOFFICE. Confirm in CISA; federal deadlines are useful urgency signals, not automatically binding on the institution.\n- **Reduce compromise reach:** Review IIS secret storage, shared machine keys, service-account privileges and web-to-management segmentation; rotate potentially exposed secrets through coordinated application changes.\n- **Address identity dependencies:** Inventory Net::SAML2 **0.86–<0.90** and upgrade to **0.90+**; assess Boruta and Cyberwatch WAPT integration advisories where deployed, using verified vendor guidance.\n- **Triage lower-priority patch news:** Validate Oracle and Chrome applicability; check legacy libssh server implementations. A new scanner template for **CVE-2018-10933** is not a new vulnerability.\n- **Maintain ransomware readiness:** Do not relax controls following reported Akira disruption; confirm immutable-backup restoration, holiday containment authority and supplier escalation contacts before reduced staffing.",
   "highlights": [
     {
-      "title": "CVE-2026-63077: JetBrains TeamCity unauthenticated remote code execution in agent polling (Update: proof of concept on GitHub published)",
-      "link": "https://cve.now/CVE-2026-63077",
-      "source": "cve.now - CISA Known Exploited Vulnerabilities",
-      "published": "2026-12-15T08:01:00+00:00",
+      "title": "Updated advisory: Microsoft Windows unauthenticated remote code execution vulnerability actively exploited — Fix published by the vendor",
+      "link": "https://ichi.global/alert?id=ichi-adv-202612-d295f27cb328ceb1",
+      "source": "ICHI — Internet Cyber Health Index",
+      "published": "2026-12-15T19:57:06+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC",
+        "Windows / Microsoft"
+      ],
+      "curated": true,
+      "signal_tier": "critical",
+      "signal_score": 89.64,
+      "priority_score": 90.22
+    },
+    {
+      "title": "New advisory: ONLYOFFICE Workspace unauthenticated remote code execution vulnerability actively exploited",
+      "link": "https://ichi.global/alert?id=ichi-adv-202612-5724fb2b632133cd",
+      "source": "ICHI — Internet Cyber Health Index",
+      "published": "2026-12-15T19:57:06+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
       "curated": true,
       "signal_tier": "critical",
-      "signal_score": 100.0,
-      "priority_score": 89.18
+      "signal_score": 87.64,
+      "priority_score": 90.22
     },
     {
-      "title": "Microsoft 365 flaw spoofs 100+ brands, Predator's exploit pipeline points to US, NemesIIS ransomware attacks expand",
-      "link": "https://cisoseries.libsyn.com/microsoft-365-flaw-spoofs-100-brands-predators-exploit-pipeline-points-to-us-nemesiis-ransomware-attacks-expand",
-      "source": "CISO Series",
-      "published": "2026-12-15T08:00:00+00:00",
+      "title": "Newly tracked by ICHI: CVE-2026-123903: Critical VMware Directory Service Authentication Bypass affects vCenter",
+      "link": "https://ichi.global/alert?id=ichi-adv-202612-91bc14bdeb3ac082",
+      "source": "ICHI — Internet Cyber Health Index",
+      "published": "2026-12-15T18:57:06+00:00",
       "smart_groups": [
-        "Data Protection / Privacy",
-        "Exploit / PoC",
-        "Ransomware",
         "Vulnerabilities / CVEs",
-        "Community / Briefing"
+        "Exploit / PoC"
       ],
       "curated": true,
-      "signal_tier": "high",
-      "signal_score": 73.99,
-      "priority_score": 83.31
+      "signal_tier": "critical",
+      "signal_score": 87.64,
+      "priority_score": 89.87
     },
     {
-      "title": "Exploit for CVE-2026-135702",
-      "link": "https://sploitus.com/exploit?id=CE32F393-1C96-59EB-AB44-B3AD47615DAF&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-15T08:02:51+00:00",
+      "title": "CVE-2026-142119: OnlyOffice Workspace unauthenticated remote code execution via ASP.NET ViewState (Update: added to CISA KEV)",
+      "link": "https://cve.now/CVE-2026-142119",
+      "source": "cve.now - CISA Known Exploited Vulnerabilities",
+      "published": "2026-12-15T18:01:00+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 68.12,
-      "priority_score": 72.41
+      "curated": true,
+      "signal_tier": "critical",
+      "signal_score": 83.22,
+      "priority_score": 87.11
     },
     {
-      "title": "Exploit for CVE-2026-141123",
-      "link": "https://sploitus.com/exploit?id=FB88C36E-B9D0-58C1-BA16-F5976DDD8E0A&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-15T06:36:24+00:00",
+      "title": "CVE-2026-123903: VMware authentication bypass in directory service (Update: added to CISA KEV)",
+      "link": "https://cve.now/CVE-2026-123903",
+      "source": "cve.now - CISA Known Exploited Vulnerabilities",
+      "published": "2026-12-15T18:01:00+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 68.12,
-      "priority_score": 72.03
+      "curated": true,
+      "signal_tier": "critical",
+      "signal_score": 83.22,
+      "priority_score": 87.01
     },
     {
-      "title": "Exploit for CVE-2026-83529",
-      "link": "https://sploitus.com/exploit?id=4B062A36-20C0-5E36-B4D2-1E2C75984DEC&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-15T06:15:00+00:00",
+      "title": "NemesIIS Actively Exploited: Identifying Internet-Exposed IIS-Based ASP.NET Services",
+      "link": "https://blog.criminalip.io/2026/12/16/nemesiis-microsoft/",
+      "source": "CIP Blog",
+      "published": "2026-12-16T00:00:39+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 68.12,
-      "priority_score": 71.93
+      "curated": true,
+      "signal_tier": "critical",
+      "signal_score": 82.69,
+      "priority_score": 86.43
     },
     {
-      "title": "CVE-2026-141123: Citrix NetScaler Console privilege escalation via injection flaws in admin console (Update: proof of concept on GitHub published)",
-      "link": "https://cve.now/CVE-2026-141123",
+      "title": "CVE-2018-10933: [UNKNOWN] libssh authentication bypass in server-side state machine (Update: Nuclei template published)",
+      "link": "https://cve.now/CVE-2018-10933",
       "source": "cve.now - Critical vulnerabilities",
-      "published": "2026-12-15T08:01:00+00:00",
+      "published": "2026-12-16T06:21:00+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
-        "Exploit / PoC",
-        "Cloud / SaaS"
+        "Exploit / PoC"
       ],
       "curated": true,
       "signal_tier": "high",
-      "signal_score": 67.36,
-      "priority_score": 90.15
+      "signal_score": 67.26,
+      "priority_score": 90.54
     },
     {
-      "title": "Exploit for Code Injection in Microsoft",
-      "link": "https://sploitus.com/exploit?id=CBBD229B-7341-5743-807A-6F6E4C9977BC&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-15T10:42:09+00:00",
+      "title": "CVE-2026-127570",
+      "link": "https://vuldb.com/cve/CVE-2026-127570",
+      "source": "VulDB CVE",
+      "published": "2026-12-15T21:19:41+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
       "curated": false,
       "signal_tier": "high",
-      "signal_score": 66.12,
-      "priority_score": 73.12
+      "signal_score": 67.22,
+      "priority_score": 77.79
     },
     {
-      "title": "Exploit for Code Injection in Microsoft",
-      "link": "https://sploitus.com/exploit?id=FC652E8A-F25F-5D4E-BCAE-F82147F3794C&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-15T10:36:28+00:00",
+      "title": "Correction: CVE-2026-123903 is Broadcom VMware vCenter Server, not VMware",
+      "link": "https://ichi.global/alert?id=ichi-adv-202612-f3a4419ab2f221e0",
+      "source": "ICHI — Internet Cyber Health Index",
+      "published": "2026-12-16T00:57:06+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
       "curated": false,
       "signal_tier": "high",
-      "signal_score": 66.12,
-      "priority_score": 73.1
+      "signal_score": 65.64,
+      "priority_score": 81.46
     },
     {
-      "title": "Exploit for Improper Encoding or Escaping of Output in Vitejs Vite",
-      "link": "https://sploitus.com/exploit?id=A79328C2-0B82-597D-A834-D4248DCF6BF3&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-15T09:11:40+00:00",
+      "title": "Critical VMware vCenter auth-bypass bug exploited to hijack SSO directory and steal secrets",
+      "link": "https://www.theregister.com/security/2026/12/15/critical-vmware-vcenter-auth-bypass-bug-exploited-to-hijack-sso-directory-and-steal-secrets/5316858",
+      "source": "The Register - Security",
+      "published": "2026-12-15T22:21:04+00:00",
       "smart_groups": [
+        "Identity / Access",
         "Vulnerabilities / CVEs",
-        "Exploit / PoC"
+        "Exploit / PoC",
+        "General Security"
       ],
       "curated": false,
       "signal_tier": "high",
-      "signal_score": 66.12,
-      "priority_score": 72.72
-    },
-    {
-      "title": "Exploit for Code Injection in Microsoft",
-      "link": "https://sploitus.com/exploit?id=2A6BEE00-3CB6-5892-927C-C4B6C923CD25&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-15T08:28:48+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC"
-      ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 66.12,
-      "priority_score": 72.53
+      "signal_score": 64.51,
+      "priority_score": 73.63
     }
   ]
 }
