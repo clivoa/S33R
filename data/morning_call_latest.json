@@ -1,164 +1,169 @@
 {
-  "generated_at": "2026-12-20T12:08:07.935650+00:00",
-  "analysis_date": "2026-12-20",
+  "generated_at": "2026-12-21T15:05:21.105095+00:00",
+  "analysis_date": "2026-12-21",
   "provider": "openai",
   "model": "gpt-6.1-sol",
   "window_hours": 24,
   "source_file": "data/news_recent.json",
-  "source_generated_at": "2026-12-20T07:51:00.461317+00:00",
+  "source_generated_at": "2026-12-21T12:52:17.499936+00:00",
   "source_days_back": 30,
-  "source_total_items": 62588,
-  "total_items_in_window_all": 2022,
-  "total_items_in_window_curated": 6,
+  "source_total_items": 62295,
+  "total_items_in_window_all": 2093,
+  "total_items_in_window_curated": 12,
   "total_items_in_window_selected": 40,
   "context_selection_policy": "curated-plus-operational-signal-v1",
-  "morning_call_markdown": "### Executive Summary\n- **Prioritize exposed email, identity and virtualization infrastructure:** reported exploitation affects Barracuda ESG and PingAM; a newly disclosed Xen Orchestra updater flaw enables unauthenticated RCE.\n- **Authentication bypass and software-supply-chain risks need exposure checks today:** Keycloak PoC reporting, WordPress SSO flaws and a malicious PyPI package warrant targeted hunting.\n- **Confidence caveat:** this briefing uses the supplied reporting, not independently verified advisories. Exploitation claims come from a secondary roundup; PoC publication alone does **not** establish active exploitation or financial-sector targeting.\n\n### High-priority items (immediate attention)\n\n**1. Reported exploitation: email and identity perimeter**\n- **What happened:** A [secondary roundup](https://defend.network/briefings/barracuda-esg-zero-day-pingam-github-fake-fixes-2026-12-20.html) reports exploited Barracuda ESG CVE-2026-151754, PingAM CVE-2026-133146 and five additional exploited Mitel MiCollab vulnerabilities.\n- **Operational impact:** Compromised email gateways or identity infrastructure could expose communications, enable account takeover and support downstream intrusion.\n- **Today:** Validate exact affected builds and remediation against vendor/CISA advisories; identify exposed assets and initiate emergency change plus retrospective hunting where applicable.\n\n**2. Xen Orchestra updater: unauthenticated RCE**\n- **What happened:** [CVE-2026-91974](https://cvefeed.io/vuln/detail/CVE-2026-91974) reportedly exposes an unauthenticated `/api/updater` WebSocket in **xoa-updater before 0.53.0**, enabling attacker-controlled package execution.\n- **Operational impact:** Execution on a virtualization-management appliance could threaten administration credentials and infrastructure availability; the supplied reports do not establish active exploitation.\n- **Today:** Restrict management access to approved administration networks; have the platform owner verify and apply the vendor-supported update, checking the updater component rather than only the appliance version.\n\n**3. Identity bypass: Keycloak, WordPress SSO and Tornado**\n- **What happened:** A Keycloak WebAuthn bypass PoC is reported; WP SAML Auth below **2.3.5** and Tornado below **6.6.2** have separate authentication-bypass disclosures.\n- **Operational impact:** Successful abuse could impersonate users or administrators; Keycloak affected versions and exploitation prerequisites are absent from the supplied summary.\n- **Today:** Confirm affected authentication flows with IAM/application owners and obtain vendor guidance; hunt anomalous successful logins and revoke suspicious sessions when evidence supports compromise.\n\n**4. Internet-facing WordPress: code execution and sensitive-data exposure**\n- **What happened:** Disclosures include unauthenticated RCE in PVR Media Reviews below **1.3.8** and WP Time Capsule below **1.22.30**, plus database, file and payment-log exposure.\n- **Operational impact:** Public and subsidiary sites could become credential-theft or intrusion entry points; payment-log exposure does not, by itself, establish cardholder-data compromise.\n- **Today:** Inventory affected plugins across owned and managed sites and prioritize exposed vulnerable instances; disable affected functionality or restrict access pending validated updates.\n\n**5. Python/Jupyter supply chain**\n- **What happened:** PyPI package `textmint` is reported malicious; Jupyter’s Extension Manager separately has a dependency-confusion disclosure, CVE-2026-156099.\n- **Operational impact:** Developer workstations and notebooks may hold repository, cloud and service credentials; reported Discord-dependent behavior means execution symptoms may be conditional.\n- **Today:** Block `textmint` in internal package repositories and search installation/execution records; route confirmed execution to IR for containment and credential-exposure assessment.\n\n### Monitoring & detection recommendations\n- **Email/identity perimeter — appliance audit, email-security and IdP logs:** review unexpected configuration changes, administrative sessions and new outbound connections; correlate with privileged-account activity.\n- **Xen Orchestra — reverse-proxy, firewall and appliance logs:** inspect `/api/updater` WebSocket upgrades from unapproved sources and unexpected package downloads; correlate with new processes or persistence.\n- **Authentication bypass — Keycloak, WordPress and application/IdP logs:** compare application session creation against expected authentication events; flag privileged logins from unfamiliar devices and unexplained account changes.\n- **Web compromise — WAF, web access, file-integrity and EDR telemetry:** correlate unusual uploads or restore-helper access with new executable files, configuration changes or web-server child shells. **ATT&CK: T1190, T1505.003.**\n- **Data exposure — web access and egress logs:** review successful requests to `/db/wallos.db`, unexpected database downloads and sensitive-file retrieval; distinguish blocked probes from successful responses.\n- **Python supply chain — package-proxy, CI and EDR logs:** find `textmint` installation/import activity and unusual Python network connections or process injection; preserve package artifacts for controlled analysis.\n- **Public exploit releases — EDR and software inventory:** where installed, review `ElevationService.exe` spawning unusual children, CMS workers launching shells and NConvert crashes followed by execution; these are hunting leads, not proof of exploitation.\n\n### Medium-term follow-ups\n- **Patch remaining relevant exposures:** validate Camaleon CMS, Wondershare Dr. Fone and NConvert advisories; remove unapproved software rather than retaining unnecessary attack surface.\n- **Harden notebook dependencies:** assess JupyterLab/Notebook affected versions, deploy vendor-supported fixes and enforce approved package sources with reviewed extension updates.\n- **Review secret exposure:** for affected Wallos, WordPress file-disclosure or payment-log deployments, determine historical accessibility and rotate exposed credentials according to findings.\n- **Review cloud/operator permissions:** assess the reported Red Hat operator authorization issues; reduce tenant-controlled cross-namespace references and audit operator-driven RBAC changes.\n- **Close handover gaps:** record asset owner, exposure, remediation status and hunt results for each applicable issue; explicitly document “not present” findings and outstanding vendor validation.",
+  "morning_call_markdown": "### Executive Summary\n- **Prioritize exposed infrastructure:** reporting flags active exploitation affecting Cisco ASA/FTD, Mitel, Acronis cPanel plugins and Quantum CatDV. Establish exposure and assign remediation owners this shift.\n- **Protect developer credentials:** malicious npm packages and counterfeit AI coding add-ons reportedly deliver credential stealers; investigate developer endpoints and repository activity together.\n- **Confidence caveat:** this briefing uses the supplied reporting, not independently verified advisories. Validate affected versions, fixes and exploitation claims with vendors/CISA; new feed entries or PoCs do not necessarily indicate new attacks.\n\n### High-priority items (immediate attention)\n\n**1. Internet-facing VPN and communications infrastructure**\n- **What happened:** reports describe exploited Cisco ASA/FTD root RCE, exploited Mitel flaws and a SonicWall SMA 1000 management authentication bypass.\n- **Operational impact:** compromised perimeter or communications systems could enable persistent access and internal movement; appliance telemetry may be limited.\n- **Today:** L2/network teams identify exposed, affected assets and validate vendor mitigations; preserve available appliance and authentication logs before disruptive remediation.\n\n**2. Acronis Backup plugin privilege escalation**\n- **What happened:** Acronis reportedly confirms targeted exploitation of cPanel/WHM plugin flaws CVE-2026-152070 and CVE-2026-152079.\n- **Operational impact:** attackers with limited server access could gain higher privileges, threatening hosted services, stored secrets and backup-related administration.\n- **Today:** inventory internal and provider-managed installations and apply vendor fixes; review unexpected root activity and plugin log-collection activity on affected hosts.\n\n**3. Quantum CatDV unauthorized administrator creation**\n- **What happened:** reported exploitation of CVE-2026-156441/156442 involves unauthorized accounts and authenticated data access/modification; the reported fix is 10.8.1 or later.\n- **Operational impact:** an attacker-created administrator may retain access after patching, including on media-management systems outside the main production inventory.\n- **Today:** locate deployments, restrict access and validate the upgrade; reconcile all administrator accounts against approved owners and investigate unexplained additions.\n\n**4. Developer supply-chain credential theft**\n- **What happened:** CryRaster reportedly distributes CryBound through npm/SVG content; TrojanPony uses fake AI coding add-ons and reportedly compromised 20 repositories.\n- **Operational impact:** stolen developer sessions and tokens could expose source code, CI/CD pipelines and production deployment permissions.\n- **Today:** obtain validated package/repository indicators from the underlying research and check usage; isolate confirmed infected endpoints and revoke exposed tokens and sessions.\n\n**5. Public exploit tooling against application infrastructure**\n- **What happened:** feeds report PoCs/templates for Node.js JSON-parser RCE, GeoServer file-read/SSRF and an older Jenkins Script Security sandbox bypass.\n- **Operational impact:** if vendor-confirmed and applicable, exposed APIs or CI controllers could provide server execution, internal-service access or pipeline-secret exposure.\n- **Today:** match deployments and dependencies to authoritative advisories; prioritize exposed vulnerable instances and restrict access while owners validate patches.\n\n### Monitoring & detection recommendations\n- **VPN/firewall and communications logs:** correlate unusual web-management requests, new administrators, configuration changes and unexpected outbound sessions with subsequent VPN logins; escalate linked events.\n- **Linux EDR, auditd and cPanel logs:** hunt for unusual privilege transitions, new root SSH keys, persistence changes and unexpected processes associated with Acronis plugin activity.\n- **CatDV audit logs and reverse-proxy logs:** review account creation, role elevation, unfamiliar administrator sessions and unusual exports/downloads; compare accounts with the approved roster.\n- **Developer EDR and package-manager telemetry:** investigate npm or coding-agent processes spawning unexpected installers, PowerShell or credential-access behavior; correlate with recent dependency/add-on installations.\n- **GitHub/CI audit logs and secret-use telemetry:** flag unfamiliar token use, unexplained repository pushes and workflow changes, especially after developer endpoint alerts. Focus on valid-account abuse, **T1078**.\n- **API/proxy logs, runtime logs and EDR:** correlate malformed-JSON errors or Node.js crashes with anomalous child processes; investigate GeoServer-originated requests to internal or cloud metadata services.\n- **Jenkins controller and identity logs:** review unusual script activity and controller child processes; separately investigate unexpected AD computer-account renames and privileged authentication on legacy environments.\n- **Coverage check:** verify appliance, SaaS and CI logs reach the SIEM with usable timestamps. Missing telemetry on an exposed, reportedly exploited asset requires an explicit risk decision.\n\n### Medium-term follow-ups\n- **Clear legacy exposure:** recheck Jenkins Script Security, MikroTik WinBox, Windows kernel and AD remediation. Distinguish old vulnerabilities resurfacing through tooling updates from newly disclosed flaws.\n- **Review identity integrations:** assess the reported SSSD/Entra ID group-mapping issue and Apache Syncope OIDC race condition; confirm configurations and vendor guidance before changing authentication flows.\n- **Harden developer tooling:** require approved npm sources and AI add-ons, scoped short-lived tokens, protected workflows and review of dependency/install-script changes.\n- **Protect service availability:** validate Oracle Banking Supply Chain Finance exposure and Posit Package Manager advisories with application owners; schedule remediation around critical processing windows.\n- **Close ownership gaps:** include managed hosting, communications appliances, media platforms and experimental AI services in asset inventories; obtain provider remediation evidence where systems are outsourced.\n- **Treat underground claims cautiously:** investigate alleged financial-sector data sales or WinRAR zero-day claims only when corroborated; no supplied evidence establishes compromise of this institution.",
   "highlights": [
     {
-      "title": "CVE-2026-91974 - Xen Orchestra before 0.53.0 Unauthenticated RCE via /api/updater WebSocket",
-      "link": "https://cvefeed.io/vuln/detail/CVE-2026-91974",
-      "source": "CVEfeed.io - Latest Vulnerabilities",
-      "published": "2026-12-19T15:22:58+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Supply Chain / Software"
-      ],
-      "curated": true,
-      "signal_tier": "high",
-      "signal_score": 75.22,
-      "priority_score": 86.0
-    },
-    {
-      "title": "CVE-2026-91974",
-      "link": "https://vuldb.com/cve/CVE-2026-91974",
-      "source": "VulDB CVE",
-      "published": "2026-12-19T15:35:09+00:00",
-      "smart_groups": [
-        "Supply Chain / Software",
-        "Vulnerabilities / CVEs"
-      ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 73.24,
-      "priority_score": 75.28
-    },
-    {
-      "title": "CVE-2021-44595: Remote code execution as SYSTEM in ElevationService (Update: proof of concept on GitHub published)",
-      "link": "https://cve.now/CVE-2021-44595",
-      "source": "cve.now - Critical vulnerabilities",
-      "published": "2026-12-19T20:31:00+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC"
-      ],
-      "curated": true,
-      "signal_tier": "high",
-      "signal_score": 67.22,
-      "priority_score": 87.59
-    },
-    {
-      "title": "Camaleon CMS Authenticated RCE Proof of Concept",
-      "link": "https://vulners.com/sploithound/CC19E81A-A9B2-5B24-AA68-671B2C293C1E?utm_source=rss&utm_medium=rss&utm_campaign=rss",
-      "source": "Vulners.com RSS Feed",
-      "published": "2026-12-19T21:28:58+00:00",
+      "title": "Cisco ASA and FTD VPN Vulnerability CVE-2026-131524: What to Do Now",
+      "link": "https://securityboulevard.com/2026/12/cisco-asa-and-ftd-vpn-vulnerability-cve-2026-131524-what-to-do-now/",
+      "source": "Security Boulevard",
+      "published": "2026-12-21T08:26:26+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC",
-        "Web / API Security"
-      ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 66.62,
-      "priority_score": 75.18
-    },
-    {
-      "title": "Keycloak CVE-2026-114461 WebAuthn Authentication Bypass Proof of Concept exploit",
-      "link": "https://sploitus.com/exploit?id=0FB86139-3D41-5F1B-8C30-17B2C8E3DCB1&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-20T00:23:55+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC"
+        "Vendors / Product Security"
       ],
       "curated": true,
-      "signal_tier": "high",
-      "signal_score": 62.19,
-      "priority_score": 83.36
+      "signal_tier": "critical",
+      "signal_score": 87.53,
+      "priority_score": 90.78
     },
     {
-      "title": "Camaleon CMS Authenticated RCE Proof of Concept exploit",
-      "link": "https://sploitus.com/exploit?id=CC19E81A-A9B2-5B24-AA68-671B2C293C1E&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-19T21:28:58+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC"
-      ],
-      "curated": true,
-      "signal_tier": "high",
-      "signal_score": 60.19,
-      "priority_score": 82.48
-    },
-    {
-      "title": "NConvert 7.230 RCE Proof of Concept Exploit",
-      "link": "https://sploitus.com/exploit?id=274A1796-CEB4-53ED-919A-68CFA9BB7F60&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-19T16:04:31+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC"
-      ],
-      "curated": true,
-      "signal_tier": "high",
-      "signal_score": 60.19,
-      "priority_score": 81.03
-    },
-    {
-      "title": "Yandex Quasar MITM and ADB Exploitation Proof of Concept",
-      "link": "https://vulners.com/sploithound/E7D08576-79E6-559E-BEBD-3F749D32048E?utm_source=rss&utm_medium=rss&utm_campaign=rss",
-      "source": "Vulners.com RSS Feed",
-      "published": "2026-12-19T18:04:29+00:00",
+      "title": "Proactive Leadership Communication; Mitel and SonicWall 0-Days; LiteLLM Patch (Dec 21st, 2026)",
+      "link": "https://isc.sans.edu/podcastdetail/10226",
+      "source": "SANS Internet Stormcenter Daily Cyber Security Podcast (Stormcast)",
+      "published": "2026-12-21T02:05:03+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC",
-        "Crypto / Web3",
-        "Network / OT / ICS"
+        "Community / Briefing"
       ],
       "curated": false,
-      "signal_tier": "high",
-      "signal_score": 59.62,
-      "priority_score": 72.78
+      "signal_tier": "critical",
+      "signal_score": 83.25,
+      "priority_score": 78.32
     },
     {
-      "title": "CVE-2026-110028",
-      "link": "https://vuldb.com/cve/CVE-2026-110028",
-      "source": "VulDB CVE",
-      "published": "2026-12-20T06:08:10+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Malware / Payloads",
-        "Phishing / Social Engineering"
-      ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 57.24,
-      "priority_score": 78.96
-    },
-    {
-      "title": "Barracuda ESG zero-day, PingAM exploited; GitHub fake fixes",
-      "link": "https://defend.network/briefings/barracuda-esg-zero-day-pingam-github-fake-fixes-2026-12-20.html",
+      "title": "Acronis cPanel plugin exploited; Keycloak PoC; Mitel KEV",
+      "link": "https://defend.network/briefings/acronis-cpanel-keycloak-mitel-micollab-exploited-2026-12-21.html",
       "source": "defend.network",
-      "published": "2026-12-20T06:30:00+00:00",
+      "published": "2026-12-21T06:30:00+00:00",
       "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Email Security / BEC",
+        "Cloud / SaaS",
         "Exploit / PoC",
         "General Security"
       ],
       "curated": true,
       "signal_tier": "high",
-      "signal_score": 55.05,
-      "priority_score": 89.73
+      "signal_score": 70.03,
+      "priority_score": 82.51
+    },
+    {
+      "title": "Washington Post, Mayo Clinic, PepsiCo, Generali, WinRAR Zero-Day, Police Accounts, and CMS Energy",
+      "link": "https://socradar.io/blog/washington-post-mayo-clinic-pepsico-winrar-zero-day/",
+      "source": "SOCRadar® Cyber Intelligence Inc.",
+      "published": "2026-12-21T08:11:07+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Identity / Access",
+        "Data Breaches / Leaks",
+        "Cloud / SaaS"
+      ],
+      "curated": true,
+      "signal_tier": "high",
+      "signal_score": 67.91,
+      "priority_score": 87.62
+    },
+    {
+      "title": "CVE-2019-1003029: Jenkins Script Security Plugin remote code execution via Groovy sandbox bypass (Update: Nuclei template published)",
+      "link": "https://cve.now/CVE-2019-1003029",
+      "source": "cve.now - CISA Known Exploited Vulnerabilities",
+      "published": "2026-12-21T07:11:00+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC"
+      ],
+      "curated": true,
+      "signal_tier": "high",
+      "signal_score": 67.34,
+      "priority_score": 89.74
+    },
+    {
+      "title": "CVE-2026-120705: GeoServer unauthenticated XML injection in WFS GetFeatureById (Update: Nuclei template published)",
+      "link": "https://cve.now/CVE-2026-120705",
+      "source": "cve.now - CISA Known Exploited Vulnerabilities",
+      "published": "2026-12-21T07:11:00+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC",
+        "Web / API Security"
+      ],
+      "curated": true,
+      "signal_tier": "high",
+      "signal_score": 67.34,
+      "priority_score": 88.45
+    },
+    {
+      "title": "CVE-2026-152070: Acronis Backup plugin for cPanel & WHM local privilege escalation in system log collection (Update: proof of concept on GitHub published)",
+      "link": "https://cve.now/CVE-2026-152070",
+      "source": "cve.now - CISA Known Exploited Vulnerabilities",
+      "published": "2026-12-20T20:01:00+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC",
+        "Linux / Unix"
+      ],
+      "curated": true,
+      "signal_tier": "high",
+      "signal_score": 67.34,
+      "priority_score": 86.65
+    },
+    {
+      "title": "CVE-2018-8611: Microsoft local privilege escalation in kernel (Update: proof of concept on GitHub published)",
+      "link": "https://cve.now/CVE-2018-8611",
+      "source": "cve.now - CISA Known Exploited Vulnerabilities",
+      "published": "2026-12-20T20:01:00+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC",
+        "Linux / Unix",
+        "Windows / Microsoft"
+      ],
+      "curated": true,
+      "signal_tier": "high",
+      "signal_score": 67.34,
+      "priority_score": 86.65
+    },
+    {
+      "title": "CVE-2021-42278: Microsoft privilege escalation in Active Directory Domain Services (Update: proof of concept on GitHub published)",
+      "link": "https://cve.now/CVE-2021-42278",
+      "source": "cve.now - CISA Known Exploited Vulnerabilities",
+      "published": "2026-12-20T20:01:00+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC",
+        "Windows / Microsoft"
+      ],
+      "curated": true,
+      "signal_tier": "high",
+      "signal_score": 67.34,
+      "priority_score": 86.65
+    },
+    {
+      "title": "CVE-2018-14847: Unauthenticated file read in WinBox interface (Update: Nuclei template published)",
+      "link": "https://cve.now/CVE-2018-14847",
+      "source": "cve.now - CISA Known Exploited Vulnerabilities",
+      "published": "2026-12-20T20:01:00+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC",
+        "Web / API Security"
+      ],
+      "curated": true,
+      "signal_tier": "high",
+      "signal_score": 67.34,
+      "priority_score": 85.46
     }
   ]
 }
