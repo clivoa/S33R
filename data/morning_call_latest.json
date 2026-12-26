@@ -1,84 +1,39 @@
 {
-  "generated_at": "2026-12-25T13:42:03.490164+00:00",
-  "analysis_date": "2026-12-25",
+  "generated_at": "2026-12-26T12:59:53.908645+00:00",
+  "analysis_date": "2026-12-26",
   "provider": "openai",
   "model": "gpt-6.1-sol",
   "window_hours": 24,
   "source_file": "data/news_recent.json",
-  "source_generated_at": "2026-12-25T13:21:03.362238+00:00",
+  "source_generated_at": "2026-12-26T11:35:33.222774+00:00",
   "source_days_back": 30,
-  "source_total_items": 63726,
-  "total_items_in_window_all": 1882,
-  "total_items_in_window_curated": 12,
+  "source_total_items": 63175,
+  "total_items_in_window_all": 1724,
+  "total_items_in_window_curated": 17,
   "total_items_in_window_selected": 40,
   "context_selection_policy": "curated-plus-operational-signal-v1",
-  "morning_call_markdown": "### Executive Summary\n- **First priority: remove public exposure of PaperCut NG/MF.** Reporting describes active exploitation of unpatched flaws; fixes are reportedly scheduled for December 28. Do not wait for patches to contain exposure.\n- **Check ServiceNow, Linux package provenance and deployment infrastructure today.** Reported ServiceNow exploitation, an anacron backdoor and Argo CD credential-exposure flaws could threaten privileged workflows and production access.\n- **Confidence caveat:** This briefing uses supplied reporting, not independently verified advisories. Confirm affected versions and exploitation/KEV claims with vendors or CISA; exploit-feed listings alone do not establish active attacks.\n\n### High-priority items (immediate attention)\n\n**1. PaperCut NG/MF — reported active zero-day exploitation**\n- **What happened:** Reports describe targeted attacks against internet-facing NG/MF servers, with fixes expected December 28 ([source](https://www.tenable.com/blog/frequently-asked-questions-about-papercut-ngmf-zero-day-vulnerabilities)).\n- **Operational impact:** An exposed print-management server could provide an internal foothold; patch-only remediation would leave the reported exposure open today.\n- **Today:** Have network owners block public access while retaining necessary internal service; preserve server, application and EDR telemetry and investigate suspicious execution.\n\n**2. ServiceNow AI Platform — reported unauthenticated code execution**\n- **What happened:** A secondary feed reports active attacks and a public PoC for CVE-2026-138442, described as an unauthenticated sandbox escape ([source](https://cve.now/CVE-2026-138442)).\n- **Operational impact:** A compromised instance could expose workflow data and integration credentials or enable unauthorized automation; actual tenant exposure remains unconfirmed.\n- **Today:** Obtain tenant-specific applicability and remediation confirmation from ServiceNow; review new privileged activity, scripts and outbound integrations while preserving audit records.\n\n**3. anacron — reported Linux supply-chain backdoor**\n- **What happened:** Reporting identifies CVE-2026-159651 in anacron packages reaching Kali and Ubuntu 26.10 Desktop; Debian stable and Ubuntu LTS are reportedly unaffected ([source](https://www.tenable.com/blog/cve-2026-159651-frequently-asked-questions-about-the-anacron-supply-chain-backdoor)).\n- **Operational impact:** The reported backdoor can execute a specific payload as root; package presence warrants investigation but does not prove payload execution or remote compromise.\n- **Today:** Inventory installed package versions and repository origins, including privileged workstations; quarantine confirmed affected assets and coordinate trusted-package remediation with Linux engineering.\n\n**4. Argo CD — credential exposure and control-plane weaknesses**\n- **What happened:** New feed entries describe repository-credential exposure, stored XSS, profiling-data exposure and webhook DoS; the credential issue is CVE-2026-159574 ([source](https://cvefeed.io/vuln/detail/CVE-2026-159574)).\n- **Operational impact:** Exposed repository credentials could extend an incident into source control and deployment pipelines; vulnerable metrics endpoints require in-cluster reachability, not necessarily internet access.\n- **Today:** Validate versions and restrict webhook/metrics access to required sources; investigate suspicious webhook activity and rotate implicated repository credentials if exposure is suspected.\n\n**5. Identity administration — reported approval bypass and privilege escalation**\n- **What happened:** Reports identify an rConfig account-approval bypass and JetBrains Hub group-synchronization privilege escalation, tracked as CVE-2026-159435 and CVE-2026-159714.\n- **Operational impact:** Unauthorized network-management or developer-platform access could expose sensitive configurations and privileged workflows; these reports do not establish exploitation in the wild.\n- **Today:** Identify affected deployments and validate vendor fixes; review newly approved accounts, password resets and unexpected privileged-group membership changes.\n\n### Monitoring & detection recommendations\n- **PaperCut — EDR, application and firewall logs:** Hunt for service processes spawning shells, unexpected executable writes and new outbound connections; correlate with inbound sessions rather than treating scans as compromise.\n- **ServiceNow — platform audit, IdP and integration logs:** Review unexpected script changes, privileged-role grants, new integration credentials and unusual exports; escalate activity inconsistent with approved change records.\n- **anacron — package inventory, auditd and EDR:** Correlate suspect package installation with unusual root process trees or scheduler-related file changes; retain package artifacts and installation history for investigation.\n- **Argo CD — ingress, application and repository audit logs:** Investigate unexpected webhook sources, abnormal repository access and credential use from unfamiliar infrastructure; check access to `/debug/pprof/` on metrics services.\n- **rConfig/JetBrains Hub — application and IdP logs:** Correlate account creation, password resets and subsequent privileged access; examine group synchronization events and administrative membership changes.\n- **Potential post-compromise activity — EDR, VPN, DNS and proxy logs:** Prioritize unusual archive creation, privileged lateral movement and large outbound transfers from implicated hosts; these are generic hunts, not supplied campaign indicators.\n- **L1–L3 escalation:** L1 should capture asset, exposure, timestamps and correlated evidence; L2/L3 should prioritize suspicious execution or credential misuse and engage IR without waiting for confirmed exfiltration.\n\n### Medium-term follow-ups\n- **Validate lower-confidence feeds:** Check official advisories for OpenSSL, Webmin, OpenAM, Camel and Android claims before emergency changes; inconsistent titles, identifiers or impact descriptions require clarification.\n- **Consolidate Argo CD remediation:** Confirm supported upgrade targets covering all applicable findings, then test repository integration and deployment functionality before rollout.\n- **Reduce exposed administration:** Review public reachability of print, identity, development and management services; enforce private access, MFA and least-privilege service accounts where supported.\n- **Strengthen package provenance:** Record Linux repository origins, retain installation history and include security-testing workstations in software inventory and incident-response coverage.\n- **Close the handover loop:** Record an owner, exposure decision, containment status and next update for each priority item; validate reported CatDV/Movable Type KEV additions against CISA and local inventory.",
+  "morning_call_markdown": "### Executive Summary\n- **Prioritize exposed management, identity and application infrastructure:** reports concern Fortinet, authentik, Infisical, IIS and TeamCity. Confirm deployment and external reachability before assigning emergency changes.\n- **Confidence caveat:** this briefing uses the supplied December 25–26 feed, not independently verified advisories. Exploit-repository listings do not establish working exploits, active exploitation or KEV inclusion.\n- **Today’s outcome:** identify exposed assets and accountable owners, apply verified mitigations, and hunt for identity abuse, server compromise and credential theft. The supplied material does not substantiate a new financial-sector ransomware campaign.\n\n### High-priority items (immediate attention)\n\n**1. Fortinet management-plane authentication bypass — validate urgently**\n- **What happened:** an aggregator reports FortiManager/FortiAnalyzer CVE-2026-147577; affected versions, exploitation and KEV status remain unverified.\n- **Why it matters:** compromise of centralized security management could expose privileged configuration and enable changes across managed infrastructure.\n- **Actions today:** validate FG-IR-26-290 through Fortinet’s official channels; confirm management interfaces are restricted to approved administrative networks and review recent changes.\n\n**2. Identity and secrets-management authentication weaknesses**\n- **What happened:** authentik authentication bypasses, CVE-2026-160087/160086, and Infisical SSO/OAuth improper authentication, CVE-2026-158560, are reported.\n- **Why it matters:** affected deployments could permit unauthorized application access or account takeover; secrets-manager exposure could extend impact into production services.\n- **Actions today:** inventory versions and affected federation/proxy configurations; validate authentik fixes reported as 2026.5.9/2026.8.7 and obtain Infisical’s official remediation guidance.\n\n**3. Internet-facing applications and build infrastructure**\n- **What happened:** listings claim unauthenticated IIS/ASP.NET and TeamCity RCE, alongside vm2 escape and BricksForge upload flaws; ServiceNow has a separate zero-day patch report.\n- **Why it matters:** exposed application servers and CI/CD systems hold credentials and deployment privileges; duplicate TeamCity listings are not independent corroboration.\n- **Actions today:** match deployed products and versions against official advisories; where exposure is confirmed, restrict access or disable affected functionality pending vendor-approved remediation.\n\n**4. Availability risks to messaging and API services**\n- **What happened:** reports describe unauthenticated denial of service in Solace Event Broker, llm-d-router, @inverz/shield and Mockoon.\n- **Why it matters:** affected messaging or API dependencies could disrupt transaction processing; business criticality and reachability should determine urgency.\n- **Actions today:** prioritize owners of production Solace and exposed API services; validate fixes, restrict unnecessary ingress and check capacity/failover readiness before changes.\n\n**5. Windows information-stealer exposure**\n- **What happened:** an Exela repository reportedly supports browser credential, cookie and token theft with Discord-webhook exfiltration; no campaign scope is supplied.\n- **Why it matters:** stolen sessions can enable access without a fresh password challenge, particularly for administrators and users of financial applications.\n- **Actions today:** hunt for browser-data access followed by unusual outbound activity; isolate confirmed infections and coordinate session revocation and credential resets from clean devices.\n\n### Monitoring & detection recommendations\n- **Fortinet — appliance audit, firewall and configuration logs:** review unfamiliar administrator sources, new accounts, policy changes and logging interruptions; correlate with approved change records.\n- **Identity — authentik, reverse-proxy and application logs:** investigate unusual federation logins, user-to-service-account conversions and protected-resource access without corresponding authenticated sessions.\n- **Secrets — Infisical audit and downstream cloud logs:** correlate unusual SSO events with secret reads, exports or administrative changes; escalate unexpected use of service credentials.\n- **Application/CI compromise — EDR, IIS, TeamCity and WAF logs:** hunt web/build-service processes spawning shells, unexpected executable writes and new outbound connections. Relevant: T1190, T1505.003.\n- **Stealers — EDR, DNS and secure-web-gateway logs:** correlate non-browser access to browser credential stores with archive creation and Discord-webhook traffic; do not alert on Discord alone. Relevant: T1555.003.\n- **Availability — broker, API gateway, container and host telemetry:** investigate restart loops, memory/file-descriptor growth and latency or queue-depth spikes correlated with unusual HTTP/WebSocket traffic.\n- **Privilege escalation — Linux audit/EDR and Windows file-integrity logs:** review unexpected elevation on shared Linux hosts and low-privilege writes to Stellar Cyber sensor configuration directories.\n\n### Medium-term follow-ups\n- **Patch assurance:** validate reported Stellar Cyber Windows Sensor fixes at 6.6.0 and Solace fixes at 10.26.11.15216; verify successful rollout, not merely ticket closure.\n- **Mobile estate:** reconcile Android/iOS claims with official platform advisories and MDM compliance; prioritize privileged users without treating generic “Terminus” listings as confirmed remote exploitation.\n- **Dependency ownership:** locate vm2, NocoBase, BricksForge, Mockoon and AI-serving components through SBOMs and application inventories; record exposure, maintainers and remediation decisions.\n- **Detection quality:** baseline federation changes, CI service-account behavior and browser-store access; test correlations using approved benign simulations, not untrusted exploit downloads.\n- **Shift handover:** record owner, version, reachability, validation status and next checkpoint for each priority. Keep unverified exploit claims separate from confirmed vulnerabilities and observed incidents.",
   "highlights": [
     {
-      "title": "PaperCut Warns of Active Exploitation of Multiple Unpatched Flaws in Internet-Facing NG/MF Servers",
-      "link": "https://thehackernews.com/2026/12/papercut-warns-of-ai-generated-attacks.html",
-      "source": "The Hacker News",
-      "published": "2026-12-24T16:02:30+00:00",
+      "title": "CVE-2026-147577",
+      "link": "https://vulners.com/kitploit/KITPLOIT:TOOLS-GITHUB-SABLE-RESEARCH-CVE-2026-147577?utm_source=rss&utm_medium=rss&utm_campaign=rss",
+      "source": "Vulners.com RSS Feed",
+      "published": "2026-12-25T21:52:07+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
-        "Threat Actors / APT",
-        "Cloud / SaaS",
         "Exploit / PoC",
-        "General Security"
+        "Ransomware"
       ],
       "curated": true,
       "signal_tier": "critical",
-      "signal_score": 85.78,
-      "priority_score": 82.53
+      "signal_score": 86.6,
+      "priority_score": 84.13
     },
     {
-      "title": "Apache Camel RCE Exploit Script",
-      "link": "https://sploitus.com/exploit?id=06B3F4EE-12C5-57B6-8D87-72908D13C49E&utm_source=rss&utm_medium=rss",
+      "title": "GhostLock CVE-2026-43499 Android kernel privilege escalation exploit",
+      "link": "https://sploitus.com/exploit?id=B1BEC08C-61E0-51DC-9ED3-AC53287CA73D&utm_source=rss&utm_medium=rss",
       "source": "Sploitus – Exploits",
-      "published": "2026-12-25T05:01:24+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC"
-      ],
-      "curated": true,
-      "signal_tier": "high",
-      "signal_score": 68.24,
-      "priority_score": 83.31
-    },
-    {
-      "title": "elFinder-zen0x CVE-2020-25213 WordPress Web Shell Exploiter",
-      "link": "https://sploitus.com/exploit?id=689AFFD3-F057-5961-A589-7358CB20D130&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-24T16:24:59+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC",
-        "Web / API Security"
-      ],
-      "curated": false,
-      "signal_tier": "high",
-      "signal_score": 68.24,
-      "priority_score": 68.85
-    },
-    {
-      "title": "CVE-2026-34182: OpenSSL remote code execution in CMS AuthEnvelopedData handling (Update: proof of concept on GitHub published)",
-      "link": "https://cve.now/CVE-2026-34182",
-      "source": "cve.now - Critical vulnerabilities",
-      "published": "2026-12-25T08:11:00+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC"
-      ],
-      "curated": true,
-      "signal_tier": "high",
-      "signal_score": 67.11,
-      "priority_score": 88.7
-    },
-    {
-      "title": "CVE-90329 Android Kernel Exploit and Privilege Escalation Tool",
-      "link": "https://sploitus.com/exploit?id=83BB558C-A434-525C-AD1A-B7E14B7E1A3D&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-25T04:53:41+00:00",
+      "published": "2026-12-26T04:43:55+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC",
@@ -87,78 +42,122 @@
       ],
       "curated": true,
       "signal_tier": "high",
-      "signal_score": 66.24,
-      "priority_score": 83.38
+      "signal_score": 68.23,
+      "priority_score": 83.73
     },
     {
-      "title": "Webmin PAM login bypass to RCE exploit script",
-      "link": "https://sploitus.com/exploit?id=EFE7F9CB-DC6E-5BD9-B052-2AD625A16E67&utm_source=rss&utm_medium=rss",
+      "title": "NemesIIS - CVE-2026-142748 ASP.NET/IIS Pre-Auth RCE Exploitation Tool",
+      "link": "https://sploitus.com/exploit?id=8B696A74-B3FB-5566-87FE-30D06B55ABDF&utm_source=rss&utm_medium=rss",
       "source": "Sploitus – Exploits",
-      "published": "2026-12-25T04:53:31+00:00",
+      "published": "2026-12-26T00:56:42+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
       "curated": true,
       "signal_tier": "high",
-      "signal_score": 66.24,
-      "priority_score": 83.27
+      "signal_score": 68.23,
+      "priority_score": 82.61
     },
     {
-      "title": "perf_event mmap page-table race exploit for local privilege escalation",
-      "link": "https://sploitus.com/exploit?id=2ADF1F08-7E0F-5A2B-8CD7-C2291A211BB7&utm_source=rss&utm_medium=rss",
+      "title": "NocoBase CVE-2026-155832 Privilege Escalation PoC exploit",
+      "link": "https://sploitus.com/exploit?id=4819C40A-8BC7-5F5E-B5E3-184167054A2A&utm_source=rss&utm_medium=rss",
       "source": "Sploitus – Exploits",
-      "published": "2026-12-24T15:23:53+00:00",
+      "published": "2026-12-25T16:16:06+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
       "curated": true,
       "signal_tier": "high",
-      "signal_score": 66.24,
-      "priority_score": 79.76
+      "signal_score": 68.23,
+      "priority_score": 80.39
     },
     {
-      "title": "OpenAM Deserialization Exploit and Reverse Shell",
-      "link": "https://sploitus.com/exploit?id=97EC5BA8-B61A-5836-BBAD-A588867BD1DF&utm_source=rss&utm_medium=rss",
+      "title": "Unauthenticated TeamCity RCE exploit for CVE-2026-63077",
+      "link": "https://sploitus.com/exploit?id=0DCCFCD1-47FD-5871-BDB6-2FA7E248AE45&utm_source=rss&utm_medium=rss",
       "source": "Sploitus – Exploits",
-      "published": "2026-12-25T09:10:42+00:00",
+      "published": "2026-12-25T15:14:10+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC"
+      ],
+      "curated": true,
+      "signal_tier": "high",
+      "signal_score": 68.23,
+      "priority_score": 80.01
+    },
+    {
+      "title": "Unauthenticated TeamCity RCE Exploit for CVE-2026-63077",
+      "link": "https://sploitus.com/exploit?id=555CDD43-5789-5177-BC0A-88EEF0A390FC&utm_source=rss&utm_medium=rss",
+      "source": "Sploitus – Exploits",
+      "published": "2026-12-25T15:14:10+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC"
+      ],
+      "curated": true,
+      "signal_tier": "high",
+      "signal_score": 68.23,
+      "priority_score": 80.01
+    },
+    {
+      "title": "Android CVE-2025-143466 Privilege Escalation Exploit App",
+      "link": "https://sploitus.com/exploit?id=1DFD11C7-6A31-5EF6-918B-FAEF895CF575&utm_source=rss&utm_medium=rss",
+      "source": "Sploitus – Exploits",
+      "published": "2026-12-25T14:35:27+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC",
+        "Mobile Security"
+      ],
+      "curated": true,
+      "signal_tier": "high",
+      "signal_score": 68.23,
+      "priority_score": 79.94
+    },
+    {
+      "title": "CVE-2026-160087 Authentik Federated JWT Account Takeover Lab exploit",
+      "link": "https://sploitus.com/exploit?id=7303252A-5A9A-5D22-AD87-0654CC7A7461&utm_source=rss&utm_medium=rss",
+      "source": "Sploitus – Exploits",
+      "published": "2026-12-26T05:04:12+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
       "curated": false,
       "signal_tier": "high",
-      "signal_score": 66.24,
-      "priority_score": 73.34
+      "signal_score": 68.23,
+      "priority_score": 72.64
     },
     {
-      "title": "Keras Model Deserialization Exploit Scanner",
-      "link": "https://sploitus.com/exploit?id=0A48C199-C51F-5821-867D-A71702EC3868&utm_source=rss&utm_medium=rss",
+      "title": "CVE-2026-93603 vm2 Sandbox Escape Exploit and Target Server",
+      "link": "https://sploitus.com/exploit?id=39D3FB30-13FD-51A4-B194-3B64614224DB&utm_source=rss&utm_medium=rss",
       "source": "Sploitus – Exploits",
-      "published": "2026-12-25T04:49:46+00:00",
+      "published": "2026-12-25T17:05:55+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
       "curated": false,
       "signal_tier": "high",
-      "signal_score": 66.24,
-      "priority_score": 72.17
+      "signal_score": 68.23,
+      "priority_score": 69.43
     },
     {
-      "title": "MongoDB Atlas Account Takeover via Unicode Homoglyph Exploit",
-      "link": "https://sploitus.com/exploit?id=D5FC0790-4F91-590C-A782-A1D603FD806C&utm_source=rss&utm_medium=rss",
+      "title": "Linux perf subsystem local privilege escalation exploit for kernel 6.12",
+      "link": "https://sploitus.com/exploit?id=5E8B0107-898D-5C6A-A5CA-C7EC64083DD2&utm_source=rss&utm_medium=rss",
       "source": "Sploitus – Exploits",
-      "published": "2026-12-24T13:45:59+00:00",
+      "published": "2026-12-26T06:20:36+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
-        "Exploit / PoC"
+        "Exploit / PoC",
+        "Linux / Unix"
       ],
-      "curated": false,
+      "curated": true,
       "signal_tier": "high",
-      "signal_score": 66.24,
-      "priority_score": 68.14
+      "signal_score": 66.23,
+      "priority_score": 84.16
     }
   ]
 }
