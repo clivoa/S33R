@@ -1,160 +1,171 @@
 {
-  "generated_at": "2026-12-27T13:07:50.508137+00:00",
-  "analysis_date": "2026-12-27",
+  "generated_at": "2026-12-28T16:31:13.635976+00:00",
+  "analysis_date": "2026-12-28",
   "provider": "openai",
   "model": "gpt-6.1-sol",
   "window_hours": 24,
   "source_file": "data/news_recent.json",
-  "source_generated_at": "2026-12-27T08:27:49.631066+00:00",
+  "source_generated_at": "2026-12-28T07:56:46.686684+00:00",
   "source_days_back": 30,
-  "source_total_items": 62830,
-  "total_items_in_window_all": 1904,
-  "total_items_in_window_curated": 8,
+  "source_total_items": 63042,
+  "total_items_in_window_all": 1313,
+  "total_items_in_window_curated": 11,
   "total_items_in_window_selected": 40,
   "context_selection_policy": "curated-plus-operational-signal-v1",
-  "morning_call_markdown": "### Executive Summary\n- **Prioritize exposure validation:** new exploit listings claim authentication bypass or RCE affecting authentik Outpost, cPanel/WHM, SonicWall SMA1000 and ASP.NET/IIS. Check internet-facing inventory first; public PoC claims increase triage urgency, not confidence.\n- **Protect authentication, availability and payment integrity:** reported Kerberos/MinIO weaknesses could disrupt services; payment and SSO plugin flaws warrant checks wherever customer-facing platforms or merchant services use them.\n- **Confidence caveat:** this briefing uses the supplied December 26–27 feed summaries, not independently verified advisories. They establish neither active exploitation nor a confirmed campaign; validate CVE mappings, affected versions and remediation with vendors.\n\n### High-priority items (immediate attention)\n\n**1. Internet-facing identity, hosting and remote-access platforms**\n- **What happened:** PoC listings claim authentik Outpost bypass (CVE-2026-160086), cPanel/WHM bypass (CVE-2026-41940), and SonicWall SMA1000 exploitation (CVE-2026-15409).\n- **Why it matters:** confirmed exposure could provide access to protected applications, hosting administration or remote-access infrastructure—high-value entry points into financial environments.\n- **Actions today:** L2 and asset owners should confirm products, versions and external reachability; restrict exposed administration and apply vendor-validated mitigations through emergency change control where applicable.\n\n**2. Multiple ASP.NET/IIS exploit claims**\n- **What happened:** three listings reference CVE-2026-142748 but describe different mechanisms, including pre-authentication RCE and ViewState deserialization; treat them as one unverified issue pending clarification.\n- **Why it matters:** customer portals and middleware may run IIS; successful server compromise could expose service credentials, application data and downstream systems.\n- **Actions today:** web-platform owners should validate the advisory and applicability; SOC should hunt IIS worker-process anomalies and preserve suspicious request, process and file evidence before remediation.\n\n**3. Authentication and storage availability**\n- **What happened:** a Kerberos KDC crash PoC is claimed under CVE-2026-132566; MinIO AIStor CVE-2026-55815 reportedly leaves replication performance-test endpoints without authorization checks.\n- **Why it matters:** authentication disruption can interrupt workforce and service access; storage resource exhaustion could affect applications or backups if relevant endpoints are reachable.\n- **Actions today:** validate vendor details and restrict unnecessary access to Kerberos and storage-management services; establish service-health baselines and confirm failover readiness without running crash tests in production.\n\n**4. Payment-processing and customer-account integrity**\n- **What happened:** reports cover HitPay notification spoofing, HikaShop customer-account takeover/order association, and unauthorized file creation or overwriting in Monetico Checkout.\n- **Why it matters:** affected merchant or customer-facing deployments may face false payment status, account misassociation or application-integrity problems; these reports do not establish compromise of payment networks.\n- **Actions today:** application owners should identify deployed plugins and obtain vendor fixes; fraud operations and SOC should reconcile anomalous order-state changes against processor-side transaction records.\n\n**5. Application SSO and privileged-token controls**\n- **What happened:** reports describe account-matching weaknesses in the Entra ID SSO WordPress plugin, Mouthful OAuth-only login bypass, and rustguac token privilege escalation.\n- **Why it matters:** application authorization can fail despite healthy upstream IdP controls; unexpected administrative sessions or persistent tokens may not resemble conventional password compromise.\n- **Actions today:** identify affected deployments and configurations; review new administrative sessions and token issuance, revoking suspicious access and applying vendor-confirmed fixes where applicable.\n\n### Monitoring & detection recommendations\n- **Edge access — VPN, reverse-proxy and application audit logs:** correlate unusual successful access, new administrators or configuration changes with unfamiliar sources and absent expected authentication events.\n- **IIS — EDR, Windows process creation and web logs:** alert on unusual `w3wp.exe` child processes, web-root writes and outbound connections; correlate with preceding requests. ATT&CK T1190/T1505.003 are useful hunting hypotheses.\n- **Identity and tokens — IdP plus application audit logs:** investigate application sessions without corresponding expected IdP activity, unexpected tenant associations, privileged-token creation and unexplained token lifetime changes.\n- **Kerberos — domain-controller/service logs and network telemetry:** monitor crashes, restarts, authentication-failure spikes and unusual request-volume changes; correlate across controllers before declaring an attack.\n- **MinIO — load-balancer, API audit and infrastructure metrics:** review replication-test endpoint access alongside bandwidth, CPU and availability anomalies, especially from non-management networks.\n- **Payments — gateway callbacks, order audit trails and fraud telemetry:** flag paid-status changes lacking matching processor records, unexpected customer/order associations and unusual notification bursts.\n- **Linux escalation — EDR, auditd and package inventory:** check residual PwnKit exposure and investigate unexpected `pkexec` execution followed by privilege changes; treat the “Dirty Wrap” listing as unverified pending vendor confirmation.\n\n### Medium-term follow-ups\n- **Vulnerability management:** deduplicate repeated listings and distinguish new disclosures from resurfaced vulnerabilities; publication timestamps and feed severity alone must not determine emergency patch priority.\n- **Detection engineering:** retain correlated edge, IdP, application, payment and endpoint telemetry; document coverage gaps and validate detections using approved, non-destructive tests.\n- **Platform owners:** confirm supported releases for affected products and dependencies, including MinIO, SSO plugins and rustguac; verify quoted fixed versions against primary advisories before scheduling changes.\n- **Architecture:** separate administrative interfaces from public services, restrict storage-management access and review application-side tenant validation, token scope and token-expiration policies.\n- **Shift handover:** record each relevant asset’s owner, exposure, advisory-validation status, mitigation and next update time; escalate corroborated compromise through incident response, not merely PoC publication.",
+  "morning_call_markdown": "### Executive Summary\n- **Prioritize self-hosted HaloPSA exposure:** Huntress reports public unauthenticated SYSTEM-level exploitation capability, with potential downstream access through stored MSP credentials.\n- **Check reported active exploitation before chasing PoC volume:** Movable Type/CatDV reportedly entered CISA KEV; internet-facing WordPress and application servers also warrant immediate exposure checks.\n- **Confidence caveat:** This briefing uses supplied reports, not independently verified advisories. PoC publication does **not** establish active exploitation; several CVE identifiers, affected versions and remediation details require vendor confirmation.\n\n### High-priority items (immediate attention)\n\n**1. HaloPSA: potential MSP-to-customer compromise**\n- **What happened:** [Huntress reports](https://www.huntress.com/blog/halo2shell-halopsa) “Halo2Shell” enables unauthenticated SYSTEM access on self-hosted HaloPSA servers.\n- **Operational impact:** Stored credentials and integrations could expose downstream financial-service environments; supplier-managed access is relevant even without an internal deployment.\n- **Today:** Identify internal and supplier-hosted instances; coordinate immediate isolation of exposed self-hosted servers, preserving evidence and assessing stored-secret exposure before restoration.\n\n**2. Movable Type / Quantum CatDV: reported exploitation**\n- **What happened:** A [secondary report](https://cybersecuritynews.com/movable-type-and-quantum-catdv-flaws/) says CISA added four exploited vulnerabilities on December 23; individual CVEs are absent from the supplied summary.\n- **Operational impact:** Confirmed exposure would outweigh speculative PoC alerts; publishing and media systems can provide footholds into corporate networks.\n- **Today:** Validate entries against CISA and vendor advisories; inventory affected systems and urgently patch or restrict access where applicability is confirmed.\n\n**3. WordPress: payment secrets, account takeover and transaction integrity**\n- **What happened:** New reports describe Square-token disclosure, PrivateContent account takeover, Simple Membership privilege escalation, and WPFunnels/MultiVendorX order or store manipulation.\n- **Operational impact:** Public-facing partner, donation or marketing sites could expose payment credentials, customer information or transaction integrity—even outside core banking infrastructure.\n- **Today:** Have web owners confirm affected plugins and versions; disable vulnerable functionality pending validated fixes, prioritizing payment-token exposure and unauthorized account/order changes.\n\n**4. Application RCE and kubeconfig execution claims**\n- **What happened:** Feed entries advertise Aerospike and AJ-Report RCE PoCs, LeedRSS unauthenticated RCE, and a kubeconfig exec-plugin execution claim.\n- **Operational impact:** Exposed application servers threaten data access; untrusted kubeconfig files may execute code on administrators’ workstations rather than imply remotely exploitable Kubernetes clusters.\n- **Today:** Validate product/version exposure with owners and restrict exposed vulnerable services; prohibit importing untrusted kubeconfigs while validating the claimed vulnerability and execution prerequisites.\n\n### Monitoring & detection recommendations\n- **HaloPSA — EDR, application and firewall logs:** Hunt service processes spawning shells, unexpected outbound connections and new privileged accounts; correlate with remote-management activity into customer environments.\n- **HaloPSA / supplier access — IdP, VPN and PAM logs:** Review unusual MSP-account sign-ins, new source locations, credential retrieval and privileged sessions; escalate unauthorized access to sensitive financial systems.\n- **Internet-facing RCE / KEV — reverse-proxy, WAF and server EDR:** Correlate unusual requests with web-service child processes, new executable files or outbound downloads; prioritize exposed assets over isolated scan traffic.\n- **WordPress — access, audit and payment-platform logs:** Review unauthenticated AJAX/REST activity alongside administrator creation, changed order values, token use and bulk data access; involve fraud operations for unexplained transaction changes.\n- **Kubeconfig — workstation EDR and Kubernetes audit logs:** Investigate unexpected executables launched by `kubectl` or related clients, then correlate subsequent API activity with that administrator’s identity and source.\n- **MSI / ASUS privilege escalation — EDR and Windows registry telemetry:** On confirmed installations, investigate unexpected SYSTEM processes and Image File Execution Options changes; distinguish approved software maintenance from anomalous escalation.\n- **Ransomware / RAT tooling — EDR, DNS and proxy logs:** Correlate mass file changes, backup interference and lateral movement with unusual DNS/ICMP traffic or Discord access from non-browser processes; isolated indicators are insufficient.\n\n### Medium-term follow-ups\n- **Validate and deduplicate intelligence:** Treat repeated ASUS, Cassandra and framework listings as overlapping reports, not separate campaigns. Track source confidence, confirmed exploitation and asset relevance independently.\n- **Close web-plugin exposure:** Validate vendor-supported fixes; feed-listed targets include Square Gateway 1.3.3, Simple Membership 4.8.3, MultiVendorX 5.0.18 and WPFunnels 3.13.0 / Pro 2.10.0.\n- **Strengthen supplier controls:** Review HaloPSA/MSP secret storage, least-privilege integrations and customer segmentation; agree an evidence-preserving credential-revocation process with suppliers.\n- **Reduce endpoint attack surface:** Remove unnecessary MSI Center/ASUS Armoury Crate installations; validate Android device applicability and OEM fixes before treating generic kernel-exploit headlines as fleet-wide exposure.\n- **Assign accountable closure:** L1 records exposure and alert coverage; L2 correlates historical activity; L3/IR investigates suspected compromise. Owners should return affected versions, containment status and remediation deadlines by shift end.",
   "highlights": [
     {
-      "title": "Goauthentik Outpost Auth Bypass PoC exploit",
-      "link": "https://sploitus.com/exploit?id=40297210-B724-5D80-AE1F-BC2B7DD91BA5&utm_source=rss&utm_medium=rss",
+      "title": "CVE-2026-160639 kubeconfig exec plugin RCE differential lab exploit",
+      "link": "https://sploitus.com/exploit?id=4AEF7DE3-383F-52F3-BFC2-A953D265552C&utm_source=rss&utm_medium=rss",
       "source": "Sploitus – Exploits",
-      "published": "2026-12-27T05:35:22+00:00",
-      "smart_groups": [
-        "Identity / Access",
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC"
-      ],
-      "curated": true,
-      "signal_tier": "high",
-      "signal_score": 68.26,
-      "priority_score": 83.88
-    },
-    {
-      "title": "cp41940 CVE-2026-41940 cPanel WHM Authentication Bypass Tool exploit",
-      "link": "https://sploitus.com/exploit?id=BBEB729F-2D88-5B25-B66E-FC93D816F5C0&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-27T00:28:20+00:00",
+      "published": "2026-12-28T02:04:18+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
       "curated": true,
       "signal_tier": "high",
-      "signal_score": 68.26,
-      "priority_score": 83.57
+      "signal_score": 68.25,
+      "priority_score": 84.0
     },
     {
-      "title": "NemesIIS CVE-2026-142748 ASP.NET/IIS Pre-Auth RCE Checker exploit",
-      "link": "https://sploitus.com/exploit?id=1B6DF1B9-086E-5F62-A828-E97B025AC8E9&utm_source=rss&utm_medium=rss",
+      "title": "WPUF Nested Shortcode Bypass PoC for CVE-2026-135648 exploit",
+      "link": "https://sploitus.com/exploit?id=BA16C8A1-0995-5412-8384-B3140C659B68&utm_source=rss&utm_medium=rss",
       "source": "Sploitus – Exploits",
-      "published": "2026-12-26T23:51:56+00:00",
+      "published": "2026-12-28T02:51:40+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
       "curated": true,
       "signal_tier": "high",
-      "signal_score": 68.26,
-      "priority_score": 83.31
+      "signal_score": 68.25,
+      "priority_score": 83.13
     },
     {
-      "title": "CVE-2021-4034 PwnKit Local Privilege Escalation Exploit",
-      "link": "https://sploitus.com/exploit?id=E40739E5-986D-59FE-A3F3-E3703988E9DD&utm_source=rss&utm_medium=rss",
+      "title": "CVE-2026-160567 OpenCOOP Authentication Bypass Differential Lab exploit",
+      "link": "https://sploitus.com/exploit?id=9B1DCEFC-0E3F-5727-BA06-00701E69B887&utm_source=rss&utm_medium=rss",
       "source": "Sploitus – Exploits",
-      "published": "2026-12-26T19:47:32+00:00",
+      "published": "2026-12-27T17:04:59+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
       "curated": true,
       "signal_tier": "high",
-      "signal_score": 68.26,
-      "priority_score": 82.32
+      "signal_score": 68.25,
+      "priority_score": 81.69
     },
     {
-      "title": "Kerberos KDC Crash Proof-of-Concept Exploit Script",
-      "link": "https://sploitus.com/exploit?id=C3F99AA9-1F04-5419-A527-635E78286965&utm_source=rss&utm_medium=rss",
+      "title": "Aerospike UDF Remote Code Execution Exploit Scripts",
+      "link": "https://sploitus.com/exploit?id=0AD14A13-8C3E-50E4-84D9-E9AE41C03316&utm_source=rss&utm_medium=rss",
       "source": "Sploitus – Exploits",
-      "published": "2026-12-27T01:44:01+00:00",
+      "published": "2026-12-28T01:15:20+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
       "curated": true,
       "signal_tier": "high",
-      "signal_score": 66.26,
-      "priority_score": 82.73
+      "signal_score": 66.25,
+      "priority_score": 83.99
     },
     {
-      "title": "ASP.NET WebAdmin WinSxS RCE Verification Tool exploit",
-      "link": "https://sploitus.com/exploit?id=E9C64937-9A94-5AAF-82DD-D32B7045252C&utm_source=rss&utm_medium=rss",
+      "title": "Raw PostgreSQL Protocol Client with SCRAM-SHA-256 Authentication exploit",
+      "link": "https://sploitus.com/exploit?id=8D71411A-2872-5A9C-92E2-FE179250E7A3&utm_source=rss&utm_medium=rss",
       "source": "Sploitus – Exploits",
-      "published": "2026-12-26T19:57:31+00:00",
+      "published": "2026-12-27T19:41:43+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
-      "curated": true,
+      "curated": false,
       "signal_tier": "high",
-      "signal_score": 66.26,
-      "priority_score": 82.26
+      "signal_score": 66.25,
+      "priority_score": 71.21
     },
     {
-      "title": "Dirty Wrap kTLS Page-Cache Corruption Local Privilege Escalation Exploit",
-      "link": "https://sploitus.com/exploit?id=0CA3F0A8-D65F-5A8A-A06B-C88A969FE9C7&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-26T16:43:26+00:00",
+      "title": "Public \"Halo2Shell\" Exploit Gives Unauthenticated Attackers SYSTEM Access on HaloPSA Servers",
+      "link": "https://www.huntress.com/blog/halo2shell-halopsa",
+      "source": "Huntress Blog",
+      "published": "2026-12-28T00:00:00+00:00",
       "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC"
-      ],
-      "curated": true,
-      "signal_tier": "high",
-      "signal_score": 66.26,
-      "priority_score": 81.5
-    },
-    {
-      "title": "SonicWall SMA1000 wsproxy SSRF and Erlang RPC Exploit Tool",
-      "link": "https://sploitus.com/exploit?id=7116F7D8-084A-5C51-9142-DBDDC906177D&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-27T00:37:15+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
         "Exploit / PoC",
-        "Web / API Security"
+        "Vendors / Product Security"
       ],
-      "curated": false,
+      "curated": true,
       "signal_tier": "high",
-      "signal_score": 66.26,
-      "priority_score": 72.43
+      "signal_score": 59.7,
+      "priority_score": 84.39
     },
     {
-      "title": "Nemesiis ASP.NET ViewState Deserialization Exploit Tool",
-      "link": "https://sploitus.com/exploit?id=A913A55E-0F64-5B9B-8204-733A78C9E715&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-26T19:02:11+00:00",
+      "title": "Ransomware-Attack Framework with Malware Modules and AI Training",
+      "link": "https://vulners.com/sploithound/F46D6BD6-5E5F-5E21-AFAD-5E0E15CFFFD1?utm_source=rss&utm_medium=rss&utm_campaign=rss",
+      "source": "Vulners.com RSS Feed",
+      "published": "2026-12-27T19:09:41+00:00",
       "smart_groups": [
+        "Malware / Payloads",
+        "Identity / Access",
+        "Ransomware",
         "Vulnerabilities / CVEs",
-        "Exploit / PoC"
+        "Windows / Microsoft"
       ],
       "curated": false,
       "signal_tier": "high",
-      "signal_score": 66.26,
-      "priority_score": 70.93
+      "signal_score": 59.58,
+      "priority_score": 74.38
     },
     {
-      "title": "Pixel 8 Pro BootROM Exploit and Rescue Toolkit",
-      "link": "https://sploitus.com/exploit?id=905BFDDE-72F8-510B-953C-989520874112&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-26T17:27:55+00:00",
+      "title": "RaptorCrypt Multi-Vector Malware Framework in Rust and Python",
+      "link": "https://vulners.com/sploithound/7F5E6FDC-4187-5A93-B862-ECCC03BC11D1?utm_source=rss&utm_medium=rss&utm_campaign=rss",
+      "source": "Vulners.com RSS Feed",
+      "published": "2026-12-27T19:09:41+00:00",
       "smart_groups": [
+        "Malware / Payloads",
+        "Ransomware",
         "Vulnerabilities / CVEs",
-        "Exploit / PoC"
+        "Windows / Microsoft"
       ],
       "curated": false,
       "signal_tier": "high",
-      "signal_score": 66.26,
-      "priority_score": 70.51
+      "signal_score": 59.58,
+      "priority_score": 74.38
+    },
+    {
+      "title": "cassandra-ransomware Rust ransomware and data theft toolkit",
+      "link": "https://vulners.com/sploithound/9E6A6994-589F-50B4-B014-857E6D33309C?utm_source=rss&utm_medium=rss&utm_campaign=rss",
+      "source": "Vulners.com RSS Feed",
+      "published": "2026-12-27T18:55:39+00:00",
+      "smart_groups": [
+        "Malware / Payloads",
+        "Linux / Unix",
+        "Data Protection / Privacy",
+        "Ransomware",
+        "Vulnerabilities / CVEs",
+        "Windows / Microsoft"
+      ],
+      "curated": false,
+      "signal_tier": "high",
+      "signal_score": 59.58,
+      "priority_score": 73.51
+    },
+    {
+      "title": "Rust Ransomware Worm with C2, P2P, Polymorphic Engine and DDoS",
+      "link": "https://vulners.com/sploithound/66AD81D1-6036-5A0A-A56A-DB051FD1B078?utm_source=rss&utm_medium=rss&utm_campaign=rss",
+      "source": "Vulners.com RSS Feed",
+      "published": "2026-12-27T19:10:23+00:00",
+      "smart_groups": [
+        "Ransomware",
+        "Vulnerabilities / CVEs",
+        "Crypto / Web3",
+        "Exploit / PoC",
+        "Malware / Payloads",
+        "Windows / Microsoft"
+      ],
+      "curated": false,
+      "signal_tier": "high",
+      "signal_score": 59.58,
+      "priority_score": 72.5
     }
   ]
 }
