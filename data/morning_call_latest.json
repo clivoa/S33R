@@ -1,168 +1,163 @@
 {
-  "generated_at": "2026-12-30T14:15:52.501078+00:00",
-  "analysis_date": "2026-12-30",
+  "generated_at": "2026-12-31T14:29:10.153328+00:00",
+  "analysis_date": "2026-12-31",
   "provider": "openai",
   "model": "gpt-6.1-sol",
   "window_hours": 24,
   "source_file": "data/news_recent.json",
-  "source_generated_at": "2026-12-30T07:51:01.899359+00:00",
+  "source_generated_at": "2026-12-31T10:25:49.606707+00:00",
   "source_days_back": 30,
-  "source_total_items": 65180,
-  "total_items_in_window_all": 2230,
-  "total_items_in_window_curated": 16,
-  "total_items_in_window_selected": 40,
+  "source_total_items": 65620,
+  "total_items_in_window_all": 2276,
+  "total_items_in_window_curated": 36,
+  "total_items_in_window_selected": 47,
   "context_selection_policy": "curated-plus-operational-signal-v1",
-  "morning_call_markdown": "### Executive Summary\n- **Today’s priorities:** identify exposed SonicWall SMA, PaperCut, mailcow, GLPI and developer services; restrict reachable vulnerable systems and assign emergency remediation owners.\n- **Identity risk is elevated:** reported mailcow exploitation and a Citrix Endpoint Management cloud breach warrant targeted mailbox, privileged-account and service-credential reviews—not indiscriminate enterprise-wide resets.\n- **Confidence caveat:** this briefing uses the supplied reporting, not independently verified advisories. Validate affected versions, fixes and KEV status against vendors/CISA; exploit-feed publication alone does not establish active exploitation.\n\n### High-priority items (immediate attention)\n\n**1. Remote-access perimeter: SonicWall SMA**\n- **What happened:** Reporting identifies active exploitation of SMA 1000 authentication bypass, CVE-2026-152654, with a reported December 31 CISA remediation deadline.\n- **Why it matters:** A compromised remote-access gateway could enable unauthorized access to financial systems; review appliance activity alongside downstream authentication, not just VPN failures.\n- **Actions today:** Network Security: verify models, exposure and vendor fixes, then patch or restrict access; SOC: review anomalous successful sessions and configuration changes. Confirm the reported deadline and its applicability.\n\n**2. Mail and SaaS identity: mailcow/SOGo and Citrix**\n- **What happened:** [Orca reports](https://orca.security/resources/blog/actively-exploited-sogo-flaw-in-mailcow-exposes-every-mailbox-on-the-server-cve-2026-160795/) active SOGo file-read exploitation; separate reporting describes Citrix Endpoint Management cloud data theft involving potentially sensitive authentication information.\n- **Why it matters:** Potential mailbox or credential exposure creates account-takeover, payment-diversion and privileged-access risks; the supplied summaries do not establish which institutional accounts are affected.\n- **Actions today:** Messaging: identify affected mailcow installations and apply validated fixes or containment; IAM/SaaS owners: confirm Citrix tenant impact and rotate affected credentials/revoke sessions following vendor guidance.\n\n**3. Print infrastructure: PaperCut zero-day exploitation**\n- **What happened:** [PaperCut reporting](https://www.bleepingcomputer.com/news/security/papercut-patches-seven-flaws-exploited-in-zero-day-attacks/) describes emergency NG/MF updates for seven flaws, some exploited against internet-exposed servers.\n- **Why it matters:** Print-management servers can provide an internal foothold; patching does not establish that an already-exposed server is clean.\n- **Actions today:** Print Services: remove unnecessary internet exposure and verify upgrades against the bulletin—reported releases include 26.0.8/25.0.15; SOC: inspect exposed hosts for suspicious execution and persistence.\n\n**4. Exploited enterprise applications: GLPI and Nu Html Checker**\n- **What happened:** [CISA’s supplied alert](https://www.cisa.gov/news-events/alerts/2026/12/29/cisa-adds-four-known-exploited-vulnerabilities-catalog) covers four exploited flaws; accompanying reporting identifies GLPI/core-plugin issues, Nu.Validator and CAREL supervisors.\n- **Why it matters:** Reported impacts include exposed GLPI sessions and server-side execution; GenericObject exploitation requires elevated application permissions, unlike the reported unauthenticated validator flaw.\n- **Actions today:** Application owners: inventory affected products/plugins, including facilities-managed CAREL assets, and verify fixes; SOC: prioritize exposed GLPI/validator services for compromise review and restrict unnecessary access.\n\n**5. Developer services: UI-TARS, Gitea and ActiveMQ**\n- **What happened:** Reports describe exploited UI-TARS MCP RCE, a public Gitea exploit module, and newly disclosed unauthenticated ActiveMQ Classic WebSocket RCE.\n- **Why it matters:** Developer endpoints, repositories and brokers may hold deployment credentials or connect to production; active exploitation is not established for every item in this group.\n- **Actions today:** Engineering owners: discover reachable services and restrict unnecessary MCP, repository and broker exposure; verify affected releases and fixes, prioritizing internet-facing instances and production-connected hosts.\n\n### Monitoring & detection recommendations\n- **VPN/firewall/IdP:** Correlate unusual SMA session successes with new source networks, privileged logins and internal access; inspect appliance administrative changes. Escalate suspicious successful access, not scanning alone.\n- **Email/reverse-proxy/Dovecot:** For mailcow, review abnormal webmail requests, mailbox-access bursts, unusual IMAP sources and forwarding-rule changes; preserve logs before retention limits expire.\n- **Citrix/cloud/IdP audit:** Review activity from the reported December 24 intrusion onward for affected tenants: new applications, privilege changes, unusual token use and service-account authentication.\n- **PaperCut EDR/application logs:** Hunt for application-service processes spawning shells or scripting engines, new scheduled tasks/services, unexpected executable writes and unusual outbound connections.\n- **GLPI web/file-integrity/audit logs:** Investigate changes to protective `.htaccess` files, unexpected `/files/` access, anomalous administrator sessions and GenericObject type changes; correlate with PHP execution.\n- **Validator/ActiveMQ host and network logs:** Inspect service processes launching command interpreters, unexpected outbound destinations and unusual request volumes; retain request metadata where available. **ATT&CK: T1190.**\n- **Developer EDR/Gitea/MCP logs:** Hunt for unexpected command execution, repository-hook changes and access to CI/CD secrets; correlate with newly created accounts and repositories. **ATT&CK: T1059.**\n- **L1–L3 escalation:** Treat suspicious execution, persistence or credential use on an exposed system as potential compromise; isolate with service-owner coordination and preserve evidence before rebuilding.\n\n### Medium-term follow-ups\n- **Exposure governance:** Maintain named owners and external-exposure records for VPNs, print servers, validators, MCP endpoints, brokers and facilities systems; include unmanaged developer deployments.\n- **Credential hygiene:** Scope secret rotation to confirmed or credible exposure; review least privilege, session revocation and production-secret storage on developer and application servers.\n- **Patch backlog:** Validate applicability of the Oracle Ops Center disclosures, Grafana/H2 exploit reports and web-plugin issues; escalate immediately if vulnerable internet-facing deployments are found.\n- **Build-service hardening:** Review ReactNative Run versions before 0.4.0, package lifecycle-script execution and sandboxing; separate user-requested package installation from trusted infrastructure.\n- **Intelligence quality:** Deduplicate repeated advisories and distinguish fresh exploitation from score changes or PoC reposts; obtain vendor IOCs and affected-version matrices before deploying narrowly targeted detections.",
+  "morning_call_markdown": "### Executive Summary\n- **Prioritize Trellix HX, PaperCut and vCenter:** supplied reporting identifies eight actively exploited vulnerabilities added to CISA KEV. Identify affected assets and initiate emergency remediation today.\n- **Check Citrix exposure and sessions immediately:** reporting describes NetScaler authentication-bypass exploitation on December 24; patching alone does not establish that existing sessions are trustworthy.\n- **Confidence boundary:** this briefing uses the supplied summaries, not independently verified advisories. Confirm affected versions, mitigations and deadlines against vendors/CISA; exploit-repository listings alone do not establish active exploitation.\n\n### High-priority items (immediate attention)\n\n**1. Trellix HX Console — security-management infrastructure**\n- **What happened:** three reported KEV additions cover authentication bypass and SSRF with reported command-execution impact: CVE-2026-13403, CVE-2026-107105 and CVE-2026-107101.\n- **Operational impact:** compromise of a security-management console could expose sensitive endpoint information and undermine response confidence; summaries differ on the precise SSRF/RCE characterization.\n- **Today:** restrict console access to approved management paths and arrange vendor remediation; preserve console audit, access and host logs for compromise review. [CISA report](https://www.cisa.gov/news-events/alerts/2026/12/30/cisa-adds-eight-known-exploited-vulnerabilities-catalog)\n\n**2. PaperCut NG/MF — multiple exploited weaknesses**\n- **What happened:** four reported KEV entries span token/authentication bypass, authorization failures, arbitrary file write and conditional code execution: CVE-2026-94182 and CVE-2026-160616/160618/160619.\n- **Operational impact:** print servers can provide access to documents and internal systems; prerequisites differ across these flaws, so do not classify every entry as unauthenticated RCE.\n- **Today:** identify all NG/MF servers and apply vendor fixes or mitigations; restrict API access to required integrations and investigate unexpected token issuance or configuration changes. [Vendor bulletin](https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/)\n\n**3. Citrix NetScaler — reported session compromise**\n- **What happened:** reporting links CVE-2026-19490 to scanning of 9,337 endpoints and rapid unauthorized session acquisition; the described activity occurred December 24, not during this reporting window.\n- **Operational impact:** potentially compromised remote-access sessions threaten privileged administration and access to financial applications; absence of a new login alert does not establish session legitimacy.\n- **Today:** confirm appliance exposure and vendor remediation; review sessions and authentication history from December 24 onward, revoking suspicious sessions under the incident-response procedure. [Reporting](https://thehackernews.com/2026/12/hacker-exploits-critical-citrix.html)\n\n**4. VMware vCenter — exploited management-plane command injection**\n- **What happened:** CVE-2026-149566 reportedly entered KEV; the detailed summary requires network access and administrator privileges, despite broader “remote code execution” headlines.\n- **Operational impact:** an attacker already holding vCenter administrator access could execute commands on a high-impact control plane supporting critical workloads.\n- **Today:** restrict management access and coordinate vendor remediation; investigate anomalous administrator sessions and mail-workflow activity without disrupting production virtualization. [Technical summary](https://cve.now/CVE-2026-149566)\n\n### Monitoring & detection recommendations\n- **Citrix — ADC/VPN, IdP and firewall logs:** correlate session creation/use with authentication events; investigate unfamiliar sources, overlapping sessions and unusual access to privileged or payment-support systems.\n- **Trellix — console HTTP/audit logs, host telemetry and network flows:** hunt unexpected content-update files, unusual PDF-generation requests, service-spawned shells and new outbound destinations.\n- **PaperCut — application/API logs, file auditing and EDR:** review XML-RPC token activity, integration/security-setting changes, unusual scan destinations and application-service writes outside normal directories.\n- **vCenter — SSO/audit logs, appliance syslog and management firewalls:** correlate administrator access with mail configuration changes, abnormal process execution and unexpected outbound connections; check privileged access outside approved windows.\n- **Splunk/Keycloak — management access logs, audit logs and host telemetry:** review anomalous administration and credential resets while validating repository claims; neither listing alone establishes exploitation in your environment.\n- **Linux privilege escalation — EDR/auditd and authentication logs:** hunt unusual `su`/`sudo` execution followed by unexpected root activity. Public exploit availability is reported; the supplied Tenable summary states no known in-the-wild exploitation at publication.\n- **Windows infostealer — EDR, WMI and proxy logs:** investigate new permanent WMI subscriptions plus suspicious credential-store access or outbound transfers; correlate fake-BSOD reports with endpoint telemetry, not user reports alone.\n- **Escalation:** page L2/L3 for suspicious sessions, management-server execution or security-control changes; preserve evidence and coordinate containment with service owners. Treat these as hunt hypotheses, not validated exploit signatures.\n\n### Medium-term follow-ups\n- **Asset owners:** reconcile inventories for appliances, security consoles, print servers and virtualization management; record affected version, exposure, remediation owner and compensating controls.\n- **Vulnerability management:** verify exact KEV deadlines rather than relying on aggregator “three days” wording. Federal remediation deadlines are not automatically binding on this institution.\n- **Detection engineering:** baseline approved management sources, service-account behavior and integration changes; confirm logs remain available independently of potentially compromised management consoles.\n- **Patch backlog:** validate relevant Splunk, Keycloak, AudioCodes, Roundcube, XWiki and Linux advisories against deployed versions; distinguish newly published exploit code from newly disclosed vulnerabilities.\n- **Data protection:** if Krayin CRM is deployed below 2.2.8, assess reported public import-file exposure and upgrade; involve privacy/data owners if customer records were accessible.\n- **Resilience:** review segmentation and recovery procedures for management infrastructure, including out-of-band access and clean recovery options if security or virtualization consoles become untrusted.",
   "highlights": [
     {
-      "title": "0day Rubbish batch 22 - 6 advisories (2 unauthenticated) in closed-source products",
-      "link": "https://seclists.org/fulldisclosure/2026/Dec/88",
-      "source": "Full Disclosure",
-      "published": "2026-12-29T20:51:38+00:00",
+      "title": "Hacker Exploits Critical Citrix NetScaler Flaw to Obtain 94 Unauthorized Sessions in 8 Seconds",
+      "link": "https://vulners.com/thn/THN:607C8B9A6C3E385CBB0E32E756748EA4?utm_source=rss&utm_medium=rss&utm_campaign=rss",
+      "source": "Vulners.com RSS Feed",
+      "published": "2026-12-30T15:18:00+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
-        "OSINT / Community"
-      ],
-      "curated": true,
-      "signal_tier": "critical",
-      "signal_score": 87.9,
-      "priority_score": 85.88
-    },
-    {
-      "title": "Actively Exploited SOGo Flaw in mailcow Exposes Every Mailbox on the Server (CVE-2026-160795)",
-      "link": "https://orca.security/resources/blog/actively-exploited-sogo-flaw-in-mailcow-exposes-every-mailbox-on-the-server-cve-2026-160795/",
-      "source": "Orca Security Blog",
-      "published": "2026-12-29T22:35:28+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC",
-        "Vendors / Product Security"
-      ],
-      "curated": true,
-      "signal_tier": "critical",
-      "signal_score": 87.0,
-      "priority_score": 86.85
-    },
-    {
-      "title": "Hackers Exploit CVSS 10 ByteDance UI-TARS Vulnerability CVE-2026-81735 for Remote Code Execution",
-      "link": "https://gbhackers.com/bytedance-ui-tars-vulnerability/",
-      "source": "GBHackers News",
-      "published": "2026-12-29T19:11:15+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC",
-        "General Security"
-      ],
-      "curated": true,
-      "signal_tier": "critical",
-      "signal_score": 86.92,
-      "priority_score": 86.21
-    },
-    {
-      "title": "CVE-2026-161211: Validator remote code execution in checker service schema loading (Update: added to CISA KEV)",
-      "link": "https://cve.now/CVE-2026-161211",
-      "source": "cve.now - CISA Known Exploited Vulnerabilities",
-      "published": "2026-12-29T18:11:00+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC"
-      ],
-      "curated": true,
-      "signal_tier": "critical",
-      "signal_score": 83.25,
-      "priority_score": 87.58
-    },
-    {
-      "title": "CVE-2026-52728: Generic Object remote code execution via PHP locale file generation (Update: added to CISA KEV)",
-      "link": "https://cve.now/CVE-2026-52728",
-      "source": "cve.now - CISA Known Exploited Vulnerabilities",
-      "published": "2026-12-29T18:11:00+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC"
-      ],
-      "curated": true,
-      "signal_tier": "critical",
-      "signal_score": 83.25,
-      "priority_score": 87.15
-    },
-    {
-      "title": "CVE-2020-15175: GLPI unauthenticated file deletion in image handler (Update: added to CISA KEV)",
-      "link": "https://cve.now/CVE-2020-15175",
-      "source": "cve.now - CISA Known Exploited Vulnerabilities",
-      "published": "2026-12-29T18:11:00+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC"
-      ],
-      "curated": true,
-      "signal_tier": "critical",
-      "signal_score": 83.25,
-      "priority_score": 86.94
-    },
-    {
-      "title": "CISA Warns of SonicWall Authentication Bypass Flaw Exploited in Attacks",
-      "link": "https://cybersecuritynews.com/sonicwall-authentication-bypass-flaw/",
-      "source": "Cyber Security News",
-      "published": "2026-12-30T05:33:33+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Exploit / PoC",
-        "Mobile Security",
-        "General Security"
-      ],
-      "curated": true,
-      "signal_tier": "critical",
-      "signal_score": 83.0,
-      "priority_score": 89.31
-    },
-    {
-      "title": "Citrix cloud breach exposes customer data, triggers widespread credential reset warning",
-      "link": "https://www.csoonline.com/article/4265519/citrix-cloud-breach-exposes-customer-data-triggers-widespread-credential-reset-warning.html",
-      "source": "CSO Online",
-      "published": "2026-12-29T14:52:32+00:00",
-      "smart_groups": [
-        "Vulnerabilities / CVEs",
-        "Identity / Access",
-        "Windows / Microsoft",
         "Cloud / SaaS",
+        "Exploit / PoC"
+      ],
+      "curated": false,
+      "signal_tier": "critical",
+      "signal_score": 96.51,
+      "priority_score": 72.2
+    },
+    {
+      "title": "New advisory: Trellix Trellix HX Console unauthenticated remote code execution vulnerability actively exploited",
+      "link": "https://ichi.global/alert?id=ichi-adv-202612-0a02a558724e8d57",
+      "source": "ICHI — Internet Cyber Health Index",
+      "published": "2026-12-30T19:57:09+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC"
+      ],
+      "curated": true,
+      "signal_tier": "critical",
+      "signal_score": 89.51,
+      "priority_score": 88.7
+    },
+    {
+      "title": "CISA Adds Eight Known Exploited Vulnerabilities to Catalog",
+      "link": "https://www.cisa.gov/news-events/alerts/2026/12/30/cisa-adds-eight-known-exploited-vulnerabilities-catalog",
+      "source": "Cybersecurity and Infrastructure Security Agency CISA",
+      "published": "2026-12-30T16:20:10+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Threat Actors / APT",
         "Exploit / PoC",
-        "Phishing / Social Engineering",
-        "Mobile Security",
-        "General Security"
+        "Ransomware",
+        "Government / CERT"
       ],
       "curated": true,
-      "signal_tier": "high",
-      "signal_score": 71.1,
-      "priority_score": 85.91
+      "signal_tier": "critical",
+      "signal_score": 89.29,
+      "priority_score": 86.61
     },
     {
-      "title": "Exploit script for CVE-2026-162129 router RCE via cookie overflow",
-      "link": "https://sploitus.com/exploit?id=84340651-81D4-52FF-B3D4-0CBB377E124F&utm_source=rss&utm_medium=rss",
-      "source": "Sploitus – Exploits",
-      "published": "2026-12-29T20:48:33+00:00",
+      "title": "Updated advisory: PaperCut PaperCut NG/MF unauthenticated remote code execution vulnerabilities actively exploited — Additional CVE associated",
+      "link": "https://ichi.global/alert?id=ichi-adv-202612-33cdf63360d345d2",
+      "source": "ICHI — Internet Cyber Health Index",
+      "published": "2026-12-31T05:57:06+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC",
+        "Identity / Access"
+      ],
+      "curated": true,
+      "signal_tier": "critical",
+      "signal_score": 87.51,
+      "priority_score": 91.34
+    },
+    {
+      "title": "Newly tracked by ICHI: VMware vCenter Server remote code execution vulnerability actively exploited",
+      "link": "https://ichi.global/alert?id=ichi-adv-202612-3130214c9007954a",
+      "source": "ICHI — Internet Cyber Health Index",
+      "published": "2026-12-30T16:57:09+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
       "curated": true,
-      "signal_tier": "high",
-      "signal_score": 68.28,
-      "priority_score": 82.79
+      "signal_tier": "critical",
+      "signal_score": 85.51,
+      "priority_score": 87.9
     },
     {
-      "title": "CVE-2026-60004: Gitea remote code execution in diffpatch API (Update: Metasploit module published)",
-      "link": "https://cve.now/CVE-2026-60004",
+      "title": "CVE-2026-13403: Trellix HX Console remote code execution in PDF generation endpoint (Update: added to CISA KEV)",
+      "link": "https://cve.now/CVE-2026-13403",
       "source": "cve.now - CISA Known Exploited Vulnerabilities",
-      "published": "2026-12-29T18:51:01+00:00",
+      "published": "2026-12-30T16:31:00+00:00",
       "smart_groups": [
         "Vulnerabilities / CVEs",
         "Exploit / PoC"
       ],
       "curated": true,
-      "signal_tier": "high",
-      "signal_score": 67.25,
-      "priority_score": 87.33
+      "signal_tier": "critical",
+      "signal_score": 83.27,
+      "priority_score": 86.51
+    },
+    {
+      "title": "CVE-2026-107105: Trellix HX Console authentication bypass in content update path (Update: added to CISA KEV)",
+      "link": "https://cve.now/CVE-2026-107105",
+      "source": "cve.now - CISA Known Exploited Vulnerabilities",
+      "published": "2026-12-30T16:31:00+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC"
+      ],
+      "curated": true,
+      "signal_tier": "critical",
+      "signal_score": 83.27,
+      "priority_score": 85.97
+    },
+    {
+      "title": "CVE-2026-107101: Trellix HX Console authentication bypass via host header injection (Update: added to CISA KEV)",
+      "link": "https://cve.now/CVE-2026-107101",
+      "source": "cve.now - CISA Known Exploited Vulnerabilities",
+      "published": "2026-12-30T16:31:00+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC"
+      ],
+      "curated": true,
+      "signal_tier": "critical",
+      "signal_score": 83.27,
+      "priority_score": 85.97
+    },
+    {
+      "title": "CVE-2026-160619: PaperCut NG, MF arbitrary code execution in device integration (Update: added to CISA KEV)",
+      "link": "https://cve.now/CVE-2026-160619",
+      "source": "cve.now - CISA Known Exploited Vulnerabilities",
+      "published": "2026-12-30T16:31:00+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs"
+      ],
+      "curated": true,
+      "signal_tier": "critical",
+      "signal_score": 83.27,
+      "priority_score": 84.78
+    },
+    {
+      "title": "CVE-2024-3094 LD_PRELOAD backdoor proof-of-concept with detection script exploit",
+      "link": "https://sploitus.com/exploit?id=DD1C1586-0FEF-51BB-8DE9-4087D8FC0BB8&utm_source=rss&utm_medium=rss",
+      "source": "Sploitus – Exploits",
+      "published": "2026-12-30T19:47:45+00:00",
+      "smart_groups": [
+        "Vulnerabilities / CVEs",
+        "Exploit / PoC",
+        "Malware / Payloads"
+      ],
+      "curated": true,
+      "signal_tier": "critical",
+      "signal_score": 82.31,
+      "priority_score": 80.88
     }
   ]
 }
